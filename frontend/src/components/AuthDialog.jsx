@@ -26,7 +26,7 @@ export default function AuthDialog({ start = 'register', onClose, onDone }) {
     <Modal title={creating ? 'Create an account' : 'Sign in'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <p className="text-muted">
-          {creating ? 'Your current projects move into the account, so you can open them on any device.' : 'Open the projects saved in your account.'}
+          {creating ? 'Your current projects move into the account, so you can open them on any device.' : 'Open the projects saved in your account. Anything you started here moves into it.'}
         </p>
         {creating && <Field label="Name"><input name="name" required maxLength={80} autoComplete="name" className="field w-full" /></Field>}
         <Field label="Email"><input name="email" type="email" required autoComplete="email" className="field w-full" /></Field>

@@ -1,4 +1,5 @@
 import io
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -8,11 +9,12 @@ from conftest import encode, house_image, rect
 from fastapi.testclient import TestClient
 from PIL import Image, ImageFilter
 from pypdf import PdfReader
+from reportlab.platypus import Paragraph
 
 from app.config import get_settings
 from app.main import app
 from app.services import ai_redesign
-from app.services.report import inr
+from app.services.report import BODY, _text, inr
 
 
 def upload(client, data, name="house.jpg", **form):
@@ -414,3 +416,81 @@ def test_simultaneous_users(server, jpg):
         results = list(pool.map(journey, range(6)))
     assert all(count == 1 and total > 0 for count, total in results)
     assert len({total for _, total in results}) == 6
+
+
+# --- Found in the full test of 24 December 2026
+
+
+def test_phone_jpg_with_extra_pictures(client):
+    """Many phones save MPO files with a .jpg name."""
+    buf = io.BytesIO()
+    house_image().save(buf, "MPO", save_all=True, append_images=[house_image((600, 450))])
+    p = upload(client, buf.getvalue()).json()
+    assert (p["image"]["width"], p["image"]["height"]) == (1200, 900)
+
+
+def test_16_bit_greyscale_is_not_blown_out(client):
+    grey = np.asarray(house_image().convert("L")).astype(np.uint16) * 257
+    assert upload(client, encode(Image.fromarray(grey), "PNG"), "h.png").status_code == 201
+
+
+def test_section_names_stay_unique(client, project):
+    url = f"/api/projects/{project['id']}/regions"
+    window = [{"type": "window", "polygon": rect(240, 315, 156, 180)}]
+    for _ in range(3):
+        p = client.post(url, json={"regions": window}).json()
+    client.delete(f"{url}/{p['regions'][0]['id']}")
+    p = client.post(url, json={"regions": window}).json()
+    assert sorted(r["name"] for r in p["regions"]) == ["Window", "Window 2", "Window 3"]
+
+
+def test_guest_projects_move_into_an_existing_account(client, project):
+    login = {"email": f"{uuid.uuid4().hex}@example.com", "password": "long enough"}
+    owner = TestClient(app)
+    owner.post("/api/auth/register", json={"name": "Asha", **login})
+    owner.post("/api/projects", json={"name": "Older"})
+    material = {"name": "Mine", "category": "Paint", "calc_type": "paint", "material_rate": 5, "labour_rate": 1}
+    client.post("/api/materials", json=material)
+    assert client.post("/api/auth/login", json={**login, "password": "wrong"}).status_code == 401
+    assert len(client.get("/api/projects").json()) == 1  # a failed attempt changes nothing
+    client.post("/api/auth/login", json=login)
+    assert {p["name"] for p in client.get("/api/projects").json()} == {"Older", "Test home"}
+    assert "Mine" in [m["name"] for m in client.get("/api/materials").json()]
+    # Signing in again from the account itself must not move or delete anything
+    client.post("/api/auth/login", json=login)
+    assert len(client.get("/api/projects").json()) == 2
+
+
+def test_hindi_and_gujarati_reach_the_report(client, furnished):
+    url = f"/api/projects/{furnished['id']}"
+    client.put(url, json={"name": "પટેલ નિવાસ, मेरा घर, office", "notes": "Line one\nमुख्य दीवार <b>"})
+    pdf = PdfReader(io.BytesIO(client.get(f"{url}/report").content))
+    fonts = str([f["/BaseFont"] for f in (o.get_object() for o in pdf.pages[0]["/Resources"]["/Font"].values())])
+    assert "Devanagari" in fonts and "Gujarati" in fonts
+    text = pdf.pages[0].extract_text()
+    assert "office" in text and "<b>" in text  # English letters stay separate, so text can be copied
+
+
+def test_hindi_letters_are_joined():
+    """The short i is typed after its letter but drawn before it. Without shaping it lands in the wrong place."""
+    assert _text("(निवास), ff") == '<font name="NotoDevanagari">(निवास),</font> ff'  # one font per word
+    p = Paragraph(_text("निवास office"), BODY)
+    p.wrap(500, 100)
+    drawn = "".join(w.text for w in p.blPara.lines[0].words)
+    assert drawn.index("न") > 0 and "office" in drawn
+
+
+def test_a_section_change_brings_the_project_to_the_top(client, jpg):
+    first, second = (upload(client, jpg).json() for _ in range(2))
+    assert client.get("/api/projects").json()[0]["id"] == second["id"]
+    client.post(
+        f"/api/projects/{first['id']}/regions", json={"regions": [{"type": "gate", "polygon": rect(10, 10, 90, 90)}]}
+    )
+    assert client.get("/api/projects").json()[0]["id"] == first["id"]
+
+
+def test_nan_points_are_not_stored(client, ready):
+    url = f"/api/projects/{ready['id']}/measurements"
+    body = '{"calibration": {"mode": "line", "points": [[NaN, 1], [200, 3]], "length_ft": 5}}'
+    assert client.post(url, content=body, headers={"content-type": "application/json"}).status_code == 422
+    assert client.get(url).json()["calibration"] is None

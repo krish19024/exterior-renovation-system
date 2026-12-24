@@ -34,7 +34,7 @@ flowchart TB
 
 | Module | Responsibility |
 | --- | --- |
-| `api/` | Routes: input validation, ownership, HTTP errors |
+| `routes/` | Routes: input validation, ownership, HTTP errors |
 | `services/images.py` | File checks, rotation, resize, metadata removal, quality warnings |
 | `services/ai_models.py`, `segmentation.py` | Model download with checksum, detection, click to outline |
 | `services/masks.py` | Gives each pixel to one section. Priority: pillar, window and door, roof edge, parapet, balcony, gate, main wall |

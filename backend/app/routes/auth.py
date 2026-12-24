@@ -39,11 +39,15 @@ def register(
     return user_out(user)
 
 
-@router.post("/login")
-def login(body: Login, response: Response, db: Session = Depends(get_db)):
+@router.post("/login", summary="Sign in. Projects made as a guest move into the account")
+def login(
+    body: Login, response: Response, db: Session = Depends(get_db), current: User | None = Depends(auth.optional_user)
+):
     user = db.scalar(select(User).filter_by(email=body.email))
     if not auth.verify_password(body.password, user.password_hash if user else None):
         raise HTTPException(401, "Email or password is incorrect.")
+    if current and current.email is None:
+        auth.adopt_guest(db, current, user)
     auth.start_session(db, user, response)
     return user_out(user)
 

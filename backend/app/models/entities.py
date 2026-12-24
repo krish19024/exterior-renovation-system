@@ -3,8 +3,8 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, event
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.database import Base
 
@@ -164,3 +164,15 @@ class Estimate(Base):
     grand_total: Mapped[float] = mapped_column(Float)
     breakdown: Mapped[dict] = mapped_column(JSON)
     calculated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
+
+
+@event.listens_for(Session, "before_flush")
+def _touch_project(session: Session, *_) -> None:
+    """A change to a section, material or design also counts as a change to its project."""
+    changed = [
+        o for o in (*session.new, *session.deleted, *session.dirty) if isinstance(o, (Region, Assignment, Design))
+    ]
+    ids = {o.project_id for o in changed if o not in session.dirty or session.is_modified(o)}
+    for p in [o for o in session.identity_map.values() if isinstance(o, Project)]:
+        if p.id in ids and p not in session.deleted:
+            p.updated_at = _now()

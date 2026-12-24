@@ -15,7 +15,7 @@ The app uses the first of these that is available:
 
 `feet per pixel = real length / pixel length`. A 3 ft door 120 px wide gives 0.025 ft per pixel.
 
-**Four corners** give a perspective transform. Each pixel's real area is then calculated separately, so the far end of a wall is not undercounted. It is valid for surfaces in the same plane as the rectangle.
+**Four corners**, marked in any order, give a perspective transform. Each pixel's real area is then calculated separately, so the far end of a wall is not undercounted. It is valid for surfaces in the same plane as the rectangle.
 
 ## 2. Areas
 

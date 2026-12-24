@@ -60,6 +60,13 @@ class CalibrationError(ValueError):
     pass
 
 
+def _in_order(corners: np.ndarray) -> np.ndarray:
+    """Top left, top right, bottom right, bottom left, whatever order they were clicked in."""
+    d = corners - corners.mean(0)
+    around = corners[np.argsort(np.arctan2(d[:, 1], d[:, 0]))]
+    return np.roll(around, -int(np.argmin(around.sum(1))), axis=0)
+
+
 def scale_from_calibration(cal: dict, width: int, height: int) -> Scale:
     known = cal.get("basis") == "known"
     method = "reference_estimate" if known else "assumption_estimate"
@@ -73,9 +80,9 @@ def scale_from_calibration(cal: dict, width: int, height: int) -> Scale:
         origin = "your measurement" if known else "a standard size, not measured"
         return _linear(ft / px, method, f"{label}: {ft:g} ft across {px:.0f} px ({origin})")
 
-    corners = np.asarray(cal["points"], np.float32)
+    corners = _in_order(np.asarray(cal["points"], np.float32))
     if not cv2.isContourConvex(corners.reshape(-1, 1, 2)) or cv2.contourArea(corners) < 400:
-        raise CalibrationError("Mark the 4 corners in order: top left, top right, bottom right, bottom left.")
+        raise CalibrationError("Mark the 4 separate corners of a flat rectangle.")
     w_ft, h_ft = cal["width_ft"], cal["height_ft"]
     target = np.array([[0, 0], [w_ft, 0], [w_ft, h_ft], [0, h_ft]], np.float32)
     matrix = cv2.getPerspectiveTransform(corners, target).astype(np.float64)

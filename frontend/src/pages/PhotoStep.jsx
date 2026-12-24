@@ -34,6 +34,7 @@ export default function PhotoStep({ project, setProject }) {
     accept: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] },
     maxSize: maxMb * 1024 * 1024,
     multiple: false,
+    disabled: progress !== null,
     noClick: Boolean(project.image || picked),
     onDrop: ([file], [refused]) => {
       if (refused) {

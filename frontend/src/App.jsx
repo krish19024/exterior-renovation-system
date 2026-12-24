@@ -11,6 +11,10 @@ import { api } from './services/api.js'
 
 const ProjectPage = lazy(() => import('./pages/ProjectPage.jsx'))
 
+// One shared request, because React runs effects twice in development and two guests would be created
+let starting = null
+const startSession = () => (starting ??= api.me().then((me) => me ?? api.guest()))
+
 const AppContext = createContext(null)
 export const useApp = () => useContext(AppContext)
 
@@ -64,7 +68,7 @@ export default function App() {
   useEffect(() => {
     let live = true
     // Everyone starts as a guest, so nobody has to register before trying the app
-    Promise.all([api.me().then((me) => me ?? api.guest()), api.capabilities()])
+    Promise.all([startSession(), api.capabilities()])
       .then(([me, c]) => { if (live) { setUser(me); setCaps(c) } })
       .catch((e) => live && setError(e.message))
     return () => { live = false }

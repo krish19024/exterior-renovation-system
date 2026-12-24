@@ -53,10 +53,11 @@ def clean_polygon(points: Polygon, width: int, height: int) -> Polygon:
         out.pop()
     if len(out) < 3:
         raise InvalidPolygon("An outline needs at least 3 different points.")
-    if polygon_area(out) < MIN_AREA_PX:
-        raise InvalidPolygon("This outline is too small. Draw around a larger part of the house.")
+    # Before the size check, because the two halves of a crossed outline can cancel out to no area
     if not is_simple(out):
         raise InvalidPolygon("The outline crosses over itself. Place the points in order around the edge.")
+    if polygon_area(out) < MIN_AREA_PX:
+        raise InvalidPolygon("This outline is too small. Draw around a larger part of the house.")
     return out
 
 

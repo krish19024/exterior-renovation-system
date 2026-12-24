@@ -1,7 +1,7 @@
 {
   "lines": [
     {
-      "region_id": "14dd7c1b3c0145a28b05b8bde8634cf2",
+      "region_id": "3ddb772a658141dba2a0c0d82b6ab831",
       "region_code": "R1",
       "region_name": "Front upper wall",
       "region_type": "parapet",
@@ -19,7 +19,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#7d8f8c",
-      "assignment_id": "035273f892ac4afca2abba0ead5c982d",
+      "assignment_id": "a76432fe9f444340b1a81c8207febc7b",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -37,7 +37,7 @@
       "total_cost": 2320.2
     },
     {
-      "region_id": "429082afeecf44f6853f56b8a7767f40",
+      "region_id": "18a9c655ceba46659e8ce48e1d79e827",
       "region_code": "R2",
       "region_name": "Side upper wall",
       "region_type": "parapet",
@@ -55,7 +55,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#7d8f8c",
-      "assignment_id": "adc334bd8f9a4ddcad7545f1f13642b5",
+      "assignment_id": "338ef2492334490da3ac2a608050a762",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -73,7 +73,7 @@
       "total_cost": 1533
     },
     {
-      "region_id": "13678a8259c84db68a4eb7ffd802cbcc",
+      "region_id": "81676382034f4cecbabc3021b8ff07d9",
       "region_code": "R3",
       "region_name": "Canopy edge",
       "region_type": "roof_edge",
@@ -91,7 +91,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#f1ede4",
-      "assignment_id": "ab3f973432ed4f418fb69f7a507990f7",
+      "assignment_id": "6187eff2f22748c986c845f9360b2b8c",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -109,7 +109,7 @@
       "total_cost": 419.3
     },
     {
-      "region_id": "8cb7477e73594bf88c4076802674743c",
+      "region_id": "f148997550e647a38f3312d4f56050f7",
       "region_code": "R4",
       "region_name": "Front railing",
       "region_type": "railing",
@@ -127,7 +127,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#cfe4e2",
-      "assignment_id": "ba67406dc0394bbcb2e0fb503626adf7",
+      "assignment_id": "f9200010499e41598678936c1cc7449c",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "running ft",
@@ -145,7 +145,7 @@
       "total_cost": 14378
     },
     {
-      "region_id": "dc13aa8fab9c40d3a37dfb71cfaefdf8",
+      "region_id": "7d0f34d81a5e4682ad22e293769bd5ac",
       "region_code": "R5",
       "region_name": "Side railing",
       "region_type": "railing",
@@ -163,7 +163,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#cfe4e2",
-      "assignment_id": "7a1202e2d6ef4ac686205b78cb802f37",
+      "assignment_id": "3293f5980521468b89122d74118b7af9",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "running ft",
@@ -181,7 +181,7 @@
       "total_cost": 7210
     },
     {
-      "region_id": "4aaad3e9d4154e278c871edf18984225",
+      "region_id": "15c4463b0c1a430b857114708c75217b",
       "region_code": "R6",
       "region_name": "Corner pillar",
       "region_type": "pillar",
@@ -199,7 +199,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#c2a27c",
-      "assignment_id": "4cc42cf5bc6e4cc18b4fc2e41f2fdc0d",
+      "assignment_id": "4276a9fd755c4ae9b4eecbce804d770b",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -217,7 +217,7 @@
       "total_cost": 19957.1
     },
     {
-      "region_id": "837afe8fc50f4637a4b5dc41fb0622d3",
+      "region_id": "f900118768fa46d2b427bf2be29406dd",
       "region_code": "R7",
       "region_name": "Verandah back wall",
       "region_type": "main_wall",
@@ -235,7 +235,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#9a6a42",
-      "assignment_id": "41bb6fc2e95e48449ad974c12e4ddbc3",
+      "assignment_id": "3d767185fce94aa9a62643ec211e5789",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -253,7 +253,7 @@
       "total_cost": 18033.25
     },
     {
-      "region_id": "72159100b33c4fb4935df1156db1383f",
+      "region_id": "baa2a18bd99141c8807338430b3f9fc2",
       "region_code": "R8",
       "region_name": "Verandah side wall",
       "region_type": "main_wall",
@@ -271,7 +271,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#9a6a42",
-      "assignment_id": "07fc978d9f2044358b09b76a3752f9b3",
+      "assignment_id": "38d2b045389343d691dde0a052ccdcbb",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -289,7 +289,7 @@
       "total_cost": 9392.7
     },
     {
-      "region_id": "0705619048ae4ae39c83b7fac66e9556",
+      "region_id": "2a0b1b245ca54b0480d8812953e7eb4b",
       "region_code": "R9",
       "region_name": "Front lower wall",
       "region_type": "main_wall",
@@ -307,7 +307,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#e6d8bd",
-      "assignment_id": "9a23b6b90ba04f618db1421cb9f8059a",
+      "assignment_id": "3211bbeeed8d4d448d4d7b2c6a6b187f",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -325,7 +325,7 @@
       "total_cost": 1973.3
     },
     {
-      "region_id": "9f423526c5754750964f3408ad6dc60e",
+      "region_id": "e461b530688d48f0bcef691a6c1278f7",
       "region_code": "R10",
       "region_name": "Side lower wall",
       "region_type": "main_wall",
@@ -343,7 +343,7 @@
       "tile_width_ft": null,
       "tile_height_ft": null,
       "color": "#e6d8bd",
-      "assignment_id": "0cb7f824d20a42ce95c54d644bf4f41f",
+      "assignment_id": "a458e70d6368437abdb62e5def25dd54",
       "method": "reference_estimate",
       "method_label": "Reference-based estimate",
       "measure_unit": "sq ft",
@@ -390,12 +390,12 @@
   "material_cost": 58335.8,
   "labour_cost": 18442.85,
   "grand_total": 76778.65,
-  "design_id": "47ea06bf271445fca8de34c24c213991",
+  "design_id": "00862a936233481d8b67930b69a4b3f8",
   "design_name": "Design 1",
   "measurements": {
     "regions": [
       {
-        "region_id": "14dd7c1b3c0145a28b05b8bde8634cf2",
+        "region_id": "3ddb772a658141dba2a0c0d82b6ab831",
         "code": "R1",
         "name": "Front upper wall",
         "type": "parapet",
@@ -417,7 +417,7 @@
         "confirmed": true
       },
       {
-        "region_id": "429082afeecf44f6853f56b8a7767f40",
+        "region_id": "18a9c655ceba46659e8ce48e1d79e827",
         "code": "R2",
         "name": "Side upper wall",
         "type": "parapet",
@@ -439,7 +439,7 @@
         "confirmed": true
       },
       {
-        "region_id": "13678a8259c84db68a4eb7ffd802cbcc",
+        "region_id": "81676382034f4cecbabc3021b8ff07d9",
         "code": "R3",
         "name": "Canopy edge",
         "type": "roof_edge",
@@ -461,7 +461,7 @@
         "confirmed": true
       },
       {
-        "region_id": "8cb7477e73594bf88c4076802674743c",
+        "region_id": "f148997550e647a38f3312d4f56050f7",
         "code": "R4",
         "name": "Front railing",
         "type": "railing",
@@ -483,7 +483,7 @@
         "confirmed": true
       },
       {
-        "region_id": "dc13aa8fab9c40d3a37dfb71cfaefdf8",
+        "region_id": "7d0f34d81a5e4682ad22e293769bd5ac",
         "code": "R5",
         "name": "Side railing",
         "type": "railing",
@@ -505,7 +505,7 @@
         "confirmed": true
       },
       {
-        "region_id": "4aaad3e9d4154e278c871edf18984225",
+        "region_id": "15c4463b0c1a430b857114708c75217b",
         "code": "R6",
         "name": "Corner pillar",
         "type": "pillar",
@@ -527,7 +527,7 @@
         "confirmed": true
       },
       {
-        "region_id": "837afe8fc50f4637a4b5dc41fb0622d3",
+        "region_id": "f900118768fa46d2b427bf2be29406dd",
         "code": "R7",
         "name": "Verandah back wall",
         "type": "main_wall",
@@ -549,7 +549,7 @@
         "confirmed": true
       },
       {
-        "region_id": "72159100b33c4fb4935df1156db1383f",
+        "region_id": "baa2a18bd99141c8807338430b3f9fc2",
         "code": "R8",
         "name": "Verandah side wall",
         "type": "main_wall",
@@ -571,7 +571,7 @@
         "confirmed": true
       },
       {
-        "region_id": "0705619048ae4ae39c83b7fac66e9556",
+        "region_id": "2a0b1b245ca54b0480d8812953e7eb4b",
         "code": "R9",
         "name": "Front lower wall",
         "type": "main_wall",
@@ -593,7 +593,7 @@
         "confirmed": true
       },
       {
-        "region_id": "9f423526c5754750964f3408ad6dc60e",
+        "region_id": "e461b530688d48f0bcef691a6c1278f7",
         "code": "R10",
         "name": "Side lower wall",
         "type": "main_wall",
@@ -615,7 +615,7 @@
         "confirmed": true
       },
       {
-        "region_id": "3d723304ef1f444080237577cc59a50d",
+        "region_id": "2bcb7d0ec0df4c3798fe23fa85796ecd",
         "code": "R11",
         "name": "Verandah window",
         "type": "window",
@@ -637,7 +637,7 @@
         "confirmed": true
       },
       {
-        "region_id": "4283993ebebb4b98b30db1361d145507",
+        "region_id": "5b8ad63e2910430f8fe542cc66546c6f",
         "code": "R12",
         "name": "Front window",
         "type": "window",
@@ -659,7 +659,7 @@
         "confirmed": true
       },
       {
-        "region_id": "1c7a8ea3296346738b3dfc2c22197f8d",
+        "region_id": "6eebc3e881464dc9af99bd3698028da8",
         "code": "R13",
         "name": "Side window",
         "type": "window",
@@ -681,7 +681,7 @@
         "confirmed": true
       },
       {
-        "region_id": "e06b66d02f494faca11a2108aafba2be",
+        "region_id": "e36e48593a624bdd9bcce9de2a35f4cd",
         "code": "R14",
         "name": "Verandah vent",
         "type": "window",
@@ -703,7 +703,7 @@
         "confirmed": true
       },
       {
-        "region_id": "ba85c3abf64a4a7daebb7bf841e614d6",
+        "region_id": "83c80a52088e447f9c5a8e4969711b34",
         "code": "R15",
         "name": "Name plate",
         "type": "window",
@@ -725,7 +725,7 @@
         "confirmed": true
       },
       {
-        "region_id": "984ed4cf62e444a388cac793147f8a91",
+        "region_id": "494e26f726164bab8cdb954e39a1808a",
         "code": "R16",
         "name": "Front door",
         "type": "door",
@@ -747,7 +747,7 @@
         "confirmed": true
       },
       {
-        "region_id": "fabf213663ba46e0bf6950fd97dbc245",
+        "region_id": "ae44d0b31378453c84f8d5d7f9bc6491",
         "code": "R17",
         "name": "Side door",
         "type": "door",

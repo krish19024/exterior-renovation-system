@@ -6,12 +6,12 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from fastapi import Depends, HTTPException, Request, Response
-from sqlalchemy import delete
+from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import AuthSession, User
+from app.models import AuthSession, Material, Project, User
 
 COOKIE = "facade_session"
 
@@ -57,6 +57,13 @@ def start_session(db: Session, user: User, response: Response) -> None:
     )
 
 
+def adopt_guest(db: Session, guest: User, account: User) -> None:
+    """Move a guest's work into the account they just signed in to, so nothing is lost."""
+    db.execute(update(Project).where(Project.user_id == guest.id).values(user_id=account.id))
+    db.execute(update(Material).where(Material.owner_id == guest.id).values(owner_id=account.id))
+    db.execute(delete(User).where(User.id == guest.id))
+
+
 def end_session(db: Session, request: Request, response: Response) -> None:
     if token := request.cookies.get(COOKIE):
         db.execute(delete(AuthSession).where(AuthSession.token_hash == _token_hash(token)))
@@ -74,5 +81,7 @@ def optional_user(request: Request, db: Session = Depends(get_db)) -> User | Non
 
 def current_user(user: User | None = Depends(optional_user)) -> User:
     if user is None:
-        raise HTTPException(401, "Sign in or continue as a guest first.")
+        raise HTTPException(
+            401, "Your session has ended. Reload the page to continue, and sign in again if you have an account."
+        )
     return user

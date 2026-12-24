@@ -31,6 +31,7 @@
 ## Software
 
 - Built for a prototype: SQLite, local files and rendering inside the request. Many users at once would need PostgreSQL, object storage and a job queue.
+- The PDF prints English, Hindi, Marathi and Gujarati names and notes. Letters of other scripts, such as Tamil or Bengali, and emoji are left out.
 - There is no password reset, email verification or login rate limit.
 - Guest projects belong to one browser. Clearing its cookies loses access unless an account was created.
 - The building model is licensed for research and evaluation only. See [AI_MODELS.md](AI_MODELS.md) before any commercial use.

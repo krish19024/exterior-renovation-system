@@ -13,6 +13,7 @@ from app.services.masks import REGION_TYPES
 from app.utils.geometry import InvalidPolygon, clean_polygon
 
 router = APIRouter(prefix="/api/projects/{project_id}/regions", tags=["Regions"])
+MAX_REGIONS = 60
 _NO_AI = "AI detection is not available right now. You can still draw every region by hand."
 
 
@@ -30,17 +31,20 @@ def _polygon(points, project: Project):
         raise HTTPException(422, str(e)) from e
 
 
+def _free_name(project: Project, type_: str) -> str:
+    """Window, Window 2, Window 3... skipping names already in use."""
+    label, used = REGION_TYPES[type_], {r.name for r in project.regions}
+    return next(n for n in (label, *(f"{label} {i}" for i in range(2, 200))) if n not in used)
+
+
 def _add(db: Session, project: Project, type_: str, polygon, name=None, source="manual", confidence=None) -> Region:
     number = max((r.number for r in project.regions), default=0) + 1
-    if name is None:
-        same = sum(r.type == type_ for r in project.regions)
-        name = REGION_TYPES[type_] + (f" {same + 1}" if same else "")
     region = Region(
         project_id=project.id,
         number=number,
         type=type_,
         polygon=polygon,
-        name=name,
+        name=name or _free_name(project, type_),
         source=source,
         confidence=confidence,
         measurement={},
@@ -58,8 +62,8 @@ def list_regions(project: Project = Depends(with_photo)):
 
 @router.post("", status_code=201, summary="Add one or more outlines")
 def add_regions(body: RegionBatch, project: Project = Depends(with_photo), db: Session = Depends(get_db)):
-    if len(project.regions) + len(body.regions) > 60:
-        raise HTTPException(409, "A project can hold 60 regions. Delete some first.")
+    if len(project.regions) + len(body.regions) > MAX_REGIONS:
+        raise HTTPException(409, f"A project can hold {MAX_REGIONS} regions. Delete some first.")
     clean = [(r, _polygon(r.polygon, project)) for r in body.regions]
     for r, polygon in clean:
         _add(db, project, r.type, polygon, r.name, r.source, r.confidence)
@@ -81,7 +85,7 @@ def detect(project: Project = Depends(with_photo), db: Session = Depends(get_db)
     db.flush()
     kept_wall = any(r.type == "main_wall" for r in project.regions)
     added = 0
-    for item in found["regions"]:
+    for item in found["regions"][: MAX_REGIONS - len(project.regions)]:
         if item["type"] == "main_wall" and kept_wall:
             continue
         try:
@@ -133,8 +137,7 @@ def update_region(
             workflow.store_mask(project, r)
     if body.type and body.type != r.type:
         if r.name.startswith(REGION_TYPES[r.type]) and body.name is None:
-            same = sum(o.type == body.type for o in project.regions)
-            r.name = REGION_TYPES[body.type] + (f" {same + 1}" if same else "")
+            r.name = _free_name(project, body.type)
         r.type = body.type
         r.measurement = {}
         if r.source in ("ai", "ai_click"):

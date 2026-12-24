@@ -29,7 +29,7 @@ function MaterialForm({ material, onClose, onSaved }) {
     setBusy(true)
     try { onSaved(await (material ? api.updateMaterial(material.id, body) : api.createMaterial(body))) } catch (err) { setError(err.message); setBusy(false) }
   }
-  const number = (name, label, value, min = 0) => <Field key={`${category}-${name}`} label={label}><input name={name} type="number" step="any" min={min} required defaultValue={material?.[name] ?? value} className="field w-full" /></Field>
+  const number = (name, label, value, min = 0, step = 'any') => <Field key={`${category}-${name}`} label={label}><input name={name} type="number" step={step} min={min} required defaultValue={material?.[name] ?? value} className="field w-full" /></Field>
   return (
     <Modal title={material ? 'Edit material' : 'Add your own material'} onClose={onClose} width="max-w-lg">
       <form onSubmit={submit} className="grid grid-cols-2 gap-4">
@@ -38,7 +38,7 @@ function MaterialForm({ material, onClose, onSaved }) {
         <Field label="Look"><select key={category} name="texture" defaultValue={material?.texture} className="field w-full">{Object.entries(cat.textures).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></Field>
         {number('material_rate', `Material rate, ₹ per ${unit}`)}
         {number('labour_rate', `Labour rate, ₹ per ${cat.calc === 'length' ? 'running ft' : 'sq ft'}`)}
-        {cat.calc === 'paint' && [number('coverage', 'Sq ft per litre', 100, 1), number('coats', 'Coats', 2, 1)]}
+        {cat.calc === 'paint' && [number('coverage', 'Sq ft per litre', 100, 1), number('coats', 'Coats', 2, 1, 1)]}
         {cat.calc === 'tile' && [number('tile_width_ft', 'Tile width, ft', 2, 0.1), number('tile_height_ft', 'Tile height, ft', 1, 0.1)]}
         {number('wastage_pct', 'Wastage %', cat.calc === 'length' ? 0 : 10)}
         <Field label="Colour"><input name="color" type="color" defaultValue={material?.color ?? '#d9c3a0'} className="field w-full p-1" /></Field>
@@ -56,9 +56,12 @@ export default function CataloguePage() {
   const [error, setError] = useState(null)
   const [category, setCategory] = useState('All')
   const [form, setForm] = useState(null)
+  const [removing, setRemoving] = useState(null)
   useEffect(() => { api.materials().then(setItems).catch((e) => setError(e.message)) }, [])
 
-  const remove = async (m) => {
+  const remove = async () => {
+    const m = removing
+    setRemoving(null)
     try {
       await api.deleteMaterial(m.id)
       setItems((l) => l.filter((x) => x.id !== m.id))
@@ -78,9 +81,18 @@ export default function CataloguePage() {
       {error ? <Notice kind="bad">{error}</Notice> : !items ? <Loading /> : (
         <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.filter((m) => category === 'All' || m.category === category).map((m) => (
-            <MaterialCard key={m.id} material={m} actions={m.custom && <span className="flex"><IconButton icon={Pencil} label={`Edit ${m.name}`} onClick={() => setForm({ material: m })} /><IconButton icon={Trash2} label={`Delete ${m.name}`} onClick={() => remove(m)} /></span>} />
+            <MaterialCard key={m.id} material={m} actions={m.custom && <span className="flex"><IconButton icon={Pencil} label={`Edit ${m.name}`} onClick={() => setForm({ material: m })} /><IconButton icon={Trash2} label={`Delete ${m.name}`} onClick={() => setRemoving(m)} /></span>} />
           ))}
         </div>
+      )}
+      {removing && (
+        <Modal title={`Delete ${removing.name}?`} onClose={() => setRemoving(null)}>
+          <p>You can no longer choose it for new sections. Estimates that already use it keep it.</p>
+          <div className="mt-5 flex gap-2">
+            <Button variant="danger" onClick={remove}>Delete material</Button>
+            <Button onClick={() => setRemoving(null)}>Keep it</Button>
+          </div>
+        </Modal>
       )}
       {form && <MaterialForm material={form.material} onClose={() => setForm(null)} onSaved={(m) => { setItems((l) => (form.material ? l.map((x) => (x.id === m.id ? m : x)) : [...l, m])); setForm(null) }} />}
     </main>

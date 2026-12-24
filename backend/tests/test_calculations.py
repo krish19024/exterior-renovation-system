@@ -307,3 +307,16 @@ def test_one_typed_side_keeps_the_outline_shape():
     assert gross() == pytest.approx(50, rel=0.02)
     assert gross(width_ft=20) == pytest.approx(100, rel=0.02)  # twice as wide, still a triangle
     assert gross(width_ft=20, height_ft=10) == 200  # both sides typed: a full rectangle
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (1, 2, 3, 0), (3, 2, 1, 0), (0, 2, 1, 3)])
+def test_corners_can_be_marked_in_any_order(order):
+    corners = [[200, 300], [600, 320], [600, 500], [200, 520]]
+    cal = {"mode": "plane", "points": [corners[i] for i in order], "width_ft": 20, "height_ft": 10, "basis": "known"}
+    ft = scale_from_calibration(cal, 1200, 900).to_feet(corners)
+    assert np.allclose(ft, [[0, 0], [20, 0], [20, 10], [0, 10]], atol=0.01)
+
+
+def test_crossed_outline_is_named_as_such():
+    with pytest.raises(InvalidPolygon, match="crosses over itself"):
+        clean_polygon([[100, 700], [400, 1000], [400, 700], [100, 1000]], 1600, 1200)

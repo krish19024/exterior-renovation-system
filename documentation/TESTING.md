@@ -4,11 +4,11 @@ Results from 24 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft 
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 4` | 78 passed in about 35 s |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 4` | 91 passed in about 65 s |
 | Python lint | `.venv\Scripts\ruff check app tests` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |
-| Full workflow in a browser | `npm run e2e`, with the app running | 12 of 12 steps, no browser errors, about 22 s |
+| Full workflow in a browser | `npm run e2e`, with the app running | 13 of 13 steps, no browser errors |
 
 Install the test tools first: `.venv\Scripts\python -m pip install -r requirements-dev.txt`.
 
@@ -22,7 +22,9 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Privacy:** one user cannot open another user's project or images.
 - **AI models:** the real models run on sample photos, including one with no building.
 
-## Checked by hand in the browser
+## Checked with one-off browser scripts
+
+Odd photo formats, invalid input, keyboard and touch use, undo, replacing photos, design versions, session loss, sign in and out, and 420 malformed API requests (none caused a server error). The AI version was run against a local fake provider.
 
 Each screen at 1440 px and 390 px wide, all four drawing tools, both scale methods, custom materials, guest to account, a stranger opening a private link, and every page of the PDF.
 

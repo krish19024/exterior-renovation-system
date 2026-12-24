@@ -52,7 +52,7 @@ function ScaleTool({ project, onDone, onCancel }) {
           {[['line', 'One length', Ruler], ['plane', 'Four corners', Scan]].map(([k, t, Icon]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => { setMode(k); setMarks([]) }} className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-md text-sm font-semibold ${mode === k ? 'bg-brand text-white' : 'hover:bg-brand-soft'}`}><Icon size={16} aria-hidden />{t}</button>)}
         </div>
         <p className="text-muted">
-          {mode === 'line' ? 'Click both ends of something you can measure, such as the door height.' : 'For photos taken at an angle. Click the 4 corners of a flat rectangle on the wall: top left, top right, bottom right, bottom left.'}
+          {mode === 'line' ? 'Click both ends of something you can measure, such as the door height.' : 'For photos taken at an angle. Click the 4 corners of a flat rectangle on the wall, such as a window frame.'}
           {' '}<strong className="text-ink">{marks.length} of {need} marked.</strong>
         </p>
         {mode === 'line' ? (
@@ -92,6 +92,7 @@ function Measurements({ rows, onSave }) {
         <tbody className="divide-y divide-line">
           {rows.map((r) => {
             const typed = Object.keys(r.manual).some((k) => k !== 'on_site')
+            const sized = ['width_ft', 'height_ft', 'area_ft', 'length_ft'].some((k) => r.manual[k])
             const rail = r.type === 'railing'
             const deep = ['pillar', 'balcony', 'parapet', 'railing'].includes(r.type)
             return (
@@ -115,7 +116,7 @@ function Measurements({ rows, onSave }) {
                 <TD right>{r.overlap_area ? `-${num(r.overlap_area)}` : '-'}</TD>
                 <TD right className="font-semibold">{rail ? `${num(r.length_ft)} running ft` : `${num(r.net_area)} sq ft`}</TD>
                 <TD><span title={r.note}><Badge tone={METHOD_TONE[r.method]}>{r.method_label}</Badge></span>
-                  {typed && <label className="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap"><input type="checkbox" className="accent-brand" checked={Boolean(r.manual.on_site)} onChange={(e) => change(r, { on_site: e.target.checked })} />Measured on site</label>}
+                  {sized && <label className="mt-1 flex items-center gap-1.5 text-xs whitespace-nowrap"><input type="checkbox" className="accent-brand" checked={Boolean(r.manual.on_site)} onChange={(e) => change(r, { on_site: e.target.checked })} />Measured on site</label>}
                 </TD>
                 <TD>{typed && <IconButton icon={RotateCcw} label={`Go back to the photo estimate for ${r.name}`} onClick={() => onSave([{ region_id: r.region_id }])} />}</TD>
               </tr>
@@ -190,9 +191,14 @@ export default function EstimateStep({ project, act, setProject }) {
 
   useEffect(() => {
     let live = true
-    api.estimate(project.id, design.id).then((e) => live && setEstimate(e)).catch((e) => live && setError(e.message))
+    // Through act, so a material change that is still being saved is counted
+    act(() => api.estimate(project.id, design.id)).then((e) => {
+      if (!live) return
+      if (e) setEstimate(e)
+      else setError('The estimate could not be calculated. Reload the page to try again.')
+    })
     return () => { live = false }
-  }, [project.id, design.id])
+  }, [act, project.id, design.id])
 
   /** Save, recalculate, then refresh the project so its status and design totals match. */
   const change = (save) => act(async () => {

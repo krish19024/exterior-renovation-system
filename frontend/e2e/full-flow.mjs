@@ -86,6 +86,13 @@ try {
     await drag([1364, 491], [1471, 669])
     await addAs('window', 3)
   })
+  await step('a click picks the section under the pointer, not its neighbour', async () => {
+    await tool('Select')
+    for (const [at, name] of [[[1340, 580], 'Main wall'], [[1417, 580], 'Window'], [[737, 762], 'Pillar']]) {
+      await click(at)
+      await page.waitForSelector(`aside h2:has-text("${name}")`)
+    }
+  })
   await step('move a wall point', async () => {
     await page.click('aside li >> text=Main wall')
     const saved = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/regions/'))

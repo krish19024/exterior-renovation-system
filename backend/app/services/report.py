@@ -1,6 +1,8 @@
 """PDF report. Every number comes from the saved estimate; nothing is recalculated here."""
 
 import io
+import re
+import threading
 from datetime import datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -30,9 +32,30 @@ from reportlab.platypus import (
 from app.config import APP_DIR
 
 _fonts = APP_DIR / "assets" / "fonts"
-pdfmetrics.registerFont(TTFont("Noto", _fonts / "NotoSans-Regular.ttf"))
-pdfmetrics.registerFont(TTFont("Noto-Bold", _fonts / "NotoSans-Bold.ttf"))
+
+
+class _PlainFont(TTFont):
+    """Takes part in shaped paragraphs but is itself left alone.
+
+    Shaping would join "ff" and "fi" into one character, and a copied project ID would no longer match.
+    ReportLab leaves a word unshaped when its font raises AttributeError here.
+    """
+
+    def hbFont(self, *_):
+        raise AttributeError("not shaped")
+
+
+pdfmetrics.registerFont(_PlainFont("Noto", _fonts / "NotoSans-Regular.ttf"))
+pdfmetrics.registerFont(_PlainFont("Noto-Bold", _fonts / "NotoSans-Bold.ttf"))
 pdfmetrics.registerFontFamily("Noto", normal="Noto", bold="Noto-Bold", italic="Noto", boldItalic="Noto-Bold")
+_SCRIPTS = {"NotoDevanagari": "[\u0900-\u097f]", "NotoGujarati": "[\u0a80-\u0aff]"}
+for _name in _SCRIPTS:
+    _file = _name.replace("Noto", "NotoSans")
+    pdfmetrics.registerFont(TTFont(_name, _fonts / f"{_file}-Regular.ttf"))
+    pdfmetrics.registerFont(TTFont(f"{_name}-Bold", _fonts / f"{_file}-Bold.ttf"))
+    pdfmetrics.registerFontFamily(_name, _name, f"{_name}-Bold", _name, f"{_name}-Bold")
+
+_building = threading.Lock()  # shaping adds letters to the shared fonts, so build one report at a time
 
 INK, MUTED, LINE = colors.HexColor("#16211f"), colors.HexColor("#5b6865"), colors.HexColor("#d5dcda")
 BRAND, SOFT, SUN = colors.HexColor("#0e5a50"), colors.HexColor("#eef3f1"), colors.HexColor("#f2b233")
@@ -41,7 +64,13 @@ WIDTH = A4[0] - 36 * mm
 
 def _style(name, size, lead, **kw):
     return ParagraphStyle(
-        name, fontName=kw.pop("font", "Noto"), fontSize=size, leading=lead, textColor=kw.pop("color", INK), **kw
+        name,
+        fontName=kw.pop("font", "Noto"),
+        fontSize=size,
+        leading=lead,
+        textColor=kw.pop("color", INK),
+        shaping=1,  # joins Hindi and Gujarati letters correctly
+        **kw,
     )
 
 
@@ -54,6 +83,19 @@ CELL = _style("cell", 8, 10.5)
 CELL_R = _style("cellr", 8, 10.5, alignment=TA_RIGHT)
 HEAD = _style("head", 7.5, 10, font="Noto-Bold", color=MUTED)
 HEAD_R = _style("headr", 7.5, 10, font="Noto-Bold", color=MUTED, alignment=TA_RIGHT)
+
+
+def _word(word: str, bold: bool) -> str:
+    """A word is shaped with one font, so the whole word is set in it, punctuation included."""
+    for font, letters in _SCRIPTS.items():
+        if re.search(letters, word):
+            return f'<font name="{font}{"-Bold" if bold else ""}">{escape(word)}</font>'
+    return escape(word)
+
+
+def _text(value: str, bold: bool = False) -> str:
+    """Escaped text, with Hindi and Gujarati words set in a font that has their letters."""
+    return "".join(w if w.isspace() else _word(w, bold) for w in re.split(r"(\s+)", value))
 
 
 def inr(value: float) -> str:
@@ -89,7 +131,7 @@ class Lines(str):
 
 
 def _cell(value, style, bold: bool) -> Paragraph:
-    text = escape(str(value))
+    text = _text(str(value), bold)
     if isinstance(value, Lines):
         first, _, rest = text.partition("\n")
         text = f'{first}<br/><font size="7" color="#5b6865">{rest}</font>'
@@ -97,7 +139,7 @@ def _cell(value, style, bold: bool) -> Paragraph:
 
 
 def _table(head: list[str], rows: list[list[str]], widths: list[float], right: set[int], total: bool = False) -> Table:
-    data = [[Paragraph(escape(h), HEAD_R if i in right else HEAD) for i, h in enumerate(head)]]
+    data = [[Paragraph(_text(h), HEAD_R if i in right else HEAD) for i, h in enumerate(head)]]
     for n, row in enumerate(rows):
         bold = total and n == len(rows) - 1
         data.append([_cell(c, CELL_R if i in right else CELL, bold) for i, c in enumerate(row)])
@@ -119,7 +161,7 @@ def _table(head: list[str], rows: list[list[str]], widths: list[float], right: s
 
 
 def _facts(pairs: list[tuple[str, str]]) -> Table:
-    t = Table([[Paragraph(escape(k), SMALL), Paragraph(escape(v), BODY)] for k, v in pairs], [38 * mm, WIDTH - 38 * mm])
+    t = Table([[Paragraph(_text(k), SMALL), Paragraph(_text(v), BODY)] for k, v in pairs], [38 * mm, WIDTH - 38 * mm])
     t.setStyle(
         TableStyle(
             [
@@ -135,7 +177,7 @@ def _facts(pairs: list[tuple[str, str]]) -> Table:
 
 def _bullets(items: list[str]) -> list:
     style = _style("bul", 9.5, 14, leftIndent=10, bulletIndent=0, spaceAfter=3)
-    return [Paragraph(escape(i), style, bulletText="•") for i in items]
+    return [Paragraph(_text(i), style, bulletText="•") for i in items]
 
 
 def build_report(*, app_name: str, project, design, estimate: dict, original: Path, redesigned: Path) -> bytes:
@@ -158,7 +200,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
     story: list = [
         Paragraph("Exterior renovation report", TITLE),
         Spacer(1, 3 * mm),
-        Paragraph(escape(project.name), _style("sub", 14, 19, color=BRAND, font="Noto-Bold")),
+        Paragraph(_text(project.name, bold=True), _style("sub", 14, 19, color=BRAND, font="Noto-Bold")),
         Spacer(1, 5 * mm),
         _facts(
             [
@@ -174,7 +216,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
         _image(original, WIDTH, 125 * mm),
     ]
     if project.notes:
-        story += [Paragraph("Notes", H2), Paragraph(escape(project.notes), BODY)]
+        story += [Paragraph("Notes", H2), Paragraph(_text(project.notes).replace("\n", "<br/>"), BODY)]
 
     ai = design.shown == "ai" and design.ai_path
     pair = Table(
@@ -187,7 +229,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
     pair.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
     story += [
         PageBreak(),
-        Paragraph(f"Redesigned preview: {escape(design.name)}", H1),
+        Paragraph(f"Redesigned preview: {_text(design.name, bold=True)}", H1),
         _image(redesigned, WIDTH, 98 * mm),
         Paragraph(
             "Conceptual preview. "
@@ -228,7 +270,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
     story += [
         _table(["Surface", "Net size"], rows, [60, 40], {1}),
         Spacer(1, 2 * mm),
-        Paragraph(f"Photo scale: {escape(m['scale']['note'])}. {escape(m['scale']['method_label'])}.", SMALL),
+        Paragraph(f"Photo scale: {_text(m['scale']['note'])}. {_text(m['scale']['method_label'])}.", SMALL),
         CondPageBreak(35 * mm),
         Paragraph("Measurements by section", H2),
         _table(
@@ -362,5 +404,6 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
     # No inner padding, so text lines up with the full-width tables
     body = Frame(18 * mm, 18 * mm, WIDTH, A4[1] - 34 * mm, 0, 0, 0, 0)
     doc.addPageTemplates(PageTemplate("page", [body], onPage=frame))
-    doc.build(story)
+    with _building:
+        doc.build(story)
     return buf.getvalue()

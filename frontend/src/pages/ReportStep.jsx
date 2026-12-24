@@ -12,16 +12,20 @@ export default function ReportStep({ project, act }) {
   const [estimate, setEstimate] = useState(null)
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  const needsRender = !design.image_url || (design.stale && design.shown === 'overlay')
+  // Same rule as the PDF, so both always show the same picture
+  const needsRender = !design.image_url || design.stale
 
   useEffect(() => {
     let live = true
     const prepare = async () => {
       if (needsRender) await act(() => api.redesign(project.id, design.id, 'overlay'))
-      const e = await api.estimate(project.id, design.id)
-      if (live) setEstimate(e)
+      // Through act, so an edit that is still being saved is counted
+      const e = await act(() => api.estimate(project.id, design.id))
+      if (!live) return
+      if (e) setEstimate(e)
+      else setError('The report could not be prepared. Reload the page to try again.')
     }
-    prepare().catch((e) => live && setError(e.message))
+    prepare()
     return () => { live = false }
     // Runs once per design. needsRender turns false by itself after rendering
     // eslint-disable-next-line react-hooks/exhaustive-deps

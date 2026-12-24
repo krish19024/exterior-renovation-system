@@ -6,6 +6,11 @@ import { REGION_STYLE } from '../services/format.js'
 import { IconButton } from './ui.jsx'
 
 const flat = (pts) => pts.flat()
+const trace = (ctx, pts) => {
+  ctx.beginPath()
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+  ctx.closePath()
+}
 const centre = (pts) => {
   const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1])
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]
@@ -90,6 +95,7 @@ export default function PhotoCanvas({
   const active = editable && tool === 'select' && selected.length === 1 ? regions.find((r) => r.id === selected[0]) : null
   const activePoints = active && (live?.id === active.id ? live.points : active.polygon)
   const drawing = tool !== 'select'
+  const scrolls = !drawing && view.zoom === 1 // a finger on the photo may scroll the page
 
   const click = (e) => {
     if (busy) return
@@ -138,9 +144,15 @@ export default function PhotoCanvas({
           e.evt.preventDefault()
           zoomTo(view.zoom * (e.evt.deltaY < 0 ? 1.18 : 1 / 1.18), stage.current.getPointerPosition())
         }}
-        onPointerDown={() => { if (tool === 'rect' && !busy) { const at = pointer(); if (at) setBox({ from: at, to: at }) } }}
+        onPointerDown={(e) => {
+          if (tool !== 'rect' || busy) return
+          // Keep following the pointer when it leaves the photo
+          e.evt.target.setPointerCapture?.(e.evt.pointerId)
+          const at = pointer()
+          if (at) setBox({ from: at, to: at })
+        }}
         onPointerMove={() => { if (box) setBox({ ...box, to: pointer() }) }}
-        onPointerUp={endBox}
+        onPointerUp={endBox} onPointerCancel={() => setBox(null)}
       >
         <Layer>
           <Group
@@ -153,7 +165,7 @@ export default function PhotoCanvas({
               setView(next)
             }}
           >
-            {photo ? <KonvaImage image={photo} width={image.width} height={image.height} /> : <Rect width={image.width} height={image.height} fill="#39464a" />}
+            {photo ? <KonvaImage image={photo} width={image.width} height={image.height} preventDefault={!scrolls} /> : <Rect width={image.width} height={image.height} fill="#39464a" />}
             {ordered.map((r) => {
               const points = live?.id === r.id ? live.points : r.polygon
               const color = REGION_STYLE[r.type].color
@@ -169,9 +181,7 @@ export default function PhotoCanvas({
                   shadowEnabled={false}
                   listening={!drawing}
                   sceneFunc={(ctx, shape) => {
-                    ctx.beginPath()
-                    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
-                    ctx.closePath()
+                    trace(ctx, points)
                     ctx.save()
                     ctx.globalAlpha = fill ? 0.62 : on ? 0.42 : hover === r.id ? 0.36 : 0.22
                     ctx.fillStyle = fill ?? color
@@ -186,6 +196,9 @@ export default function PhotoCanvas({
                     }
                     ctx.strokeShape(shape)
                   }}
+                  // Without this Konva reuses sceneFunc, whose own colours break finding the clicked section
+                  hitFunc={(ctx, shape) => { trace(ctx, points); ctx.fillStrokeShape(shape) }}
+                  preventDefault={!scrolls}
                   onClick={(e) => { if (!drawing) onSelect?.(r.id, e.evt.shiftKey || e.evt.ctrlKey) }}
                   onTap={() => { if (!drawing) onSelect?.(r.id, false) }}
                   onMouseEnter={() => setHover(r.id)} onMouseLeave={() => setHover(null)}

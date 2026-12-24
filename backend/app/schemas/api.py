@@ -15,7 +15,7 @@ Rate = Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
 Coverage = Annotated[float, Field(gt=0, le=10_000, allow_inf_nan=False)]
 Percent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 Coats = Annotated[int, Field(ge=1, le=6)]
-Point = Annotated[list[float], Field(min_length=2, max_length=2)]
+Point = Annotated[list[Annotated[float, Field(allow_inf_nan=False)]], Field(min_length=2, max_length=2)]
 
 
 class Body(BaseModel):
@@ -50,7 +50,7 @@ class RegionIn(Body):
     type: RegionType
     polygon: list[Point]
     name: Name | None = None
-    source: Literal["manual", "ai", "ai_click"] = "manual"
+    source: Literal["manual", "ai", "ai_click", "corrected"] = "manual"
     confidence: Annotated[float, Field(ge=0, le=1)] | None = None
 
 

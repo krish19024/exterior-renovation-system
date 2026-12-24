@@ -1,8 +1,9 @@
-import { Check } from 'lucide-react'
+import { Check, Pencil } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 
-import { Button, Loading, Notice, useToast } from '../components/ui.jsx'
+import ProjectForm from '../components/ProjectForm.jsx'
+import { Button, IconButton, Loading, Notice, useToast } from '../components/ui.jsx'
 import { api } from '../services/api.js'
 import { isOpening, STEPS } from '../services/format.js'
 import EstimateStep from './EstimateStep.jsx'
@@ -34,6 +35,7 @@ export default function ProjectPage() {
   const [project, setProject] = useState(null)
   const [error, setError] = useState(null)
   const [moving, setMoving] = useState(false)
+  const [editing, setEditing] = useState(false)
   const queue = useRef(Promise.resolve())
 
   useEffect(() => {
@@ -94,7 +96,10 @@ export default function ProjectPage() {
     <>
       <div className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
-          <h1 className="max-w-full truncate text-lg">{project.name}</h1>
+          <div className="flex max-w-full min-w-0 items-center gap-1">
+            <h1 className="min-w-0 truncate text-lg">{project.name}</h1>
+            <IconButton icon={Pencil} label="Edit project name, floors and notes" onClick={() => setEditing(true)} className="text-muted" />
+          </div>
           <nav key={step} ref={nav} aria-label="Project steps" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 lg:ml-auto">
             {STEPS.map((s, i) => {
               const open = reachable(project, i)
@@ -117,8 +122,18 @@ export default function ProjectPage() {
         </div>
       </div>
       <main className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 sm:px-6">
-        <Screen key={`${id}-${step}`} project={project} act={act} setProject={setProject} />
+        <Screen key={`${id}-${step}-${project.storeys}`} project={project} act={act} setProject={setProject} />
       </main>
+      {editing && (
+        <ProjectForm
+          title="Project details" action="Save details" project={project} onClose={() => setEditing(false)}
+          onSubmit={async (body) => {
+            const next = await api.updateProject(id, body)
+            setProject(next)
+            setEditing(false)
+          }}
+        />
+      )}
       <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
           {index > 0 ? <Button onClick={() => navigate(`/projects/${id}/${STEPS[index - 1].key}`)}>Back</Button> : <span />}

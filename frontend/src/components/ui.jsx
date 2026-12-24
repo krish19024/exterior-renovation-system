@@ -114,8 +114,9 @@ export function NumberCell({ value, onCommit, label, min = 0, step = 'any', plac
   const [draft, setDraft] = useState(null)
   const cancelled = useRef(false)
   const shown = draft ?? (value ?? '')
-  const commit = () => {
-    if (draft === null || cancelled.current) { cancelled.current = false; setDraft(null); return }
+  const commit = (e) => {
+    // Text the browser cannot read as a number reaches us as '', which must not count as clearing the cell
+    if (draft === null || cancelled.current || e.target.validity.badInput) { cancelled.current = false; setDraft(null); return }
     const next = draft === '' ? null : Number(draft)
     setDraft(null)
     if (next !== (value ?? null) && (next === null || Number.isFinite(next))) onCommit(next)
@@ -138,13 +139,14 @@ export function NumberCell({ value, onCommit, label, min = 0, step = 'any', plac
 }
 
 const ToastContext = createContext(null)
+let toastId = 0
 export const useToast = () => useContext(ToastContext)
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const remove = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), [])
   const push = useCallback((kind, text, action) => {
-    const id = crypto.randomUUID()
+    const id = ++toastId // not crypto.randomUUID: browsers only offer that on https and localhost
     setToasts((t) => [...t.slice(-2), { id, kind, text, action }])
     setTimeout(() => remove(id), kind === 'bad' || action ? 8000 : 4000)
   }, [remove])

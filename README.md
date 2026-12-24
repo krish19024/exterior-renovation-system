@@ -18,7 +18,7 @@ It is a planning tool. Previews are conceptual and costs are advisory. It does n
 
 | Step | What the user can do |
 | --- | --- |
-| Dashboard | Create, open, edit and delete projects. Work as a guest or keep projects in an account |
+| Dashboard | Create, open, edit and delete projects. Work as a guest or keep projects in an account. Guest projects move into it when signing in |
 | Photo | Drag and drop JPG or PNG, see upload and quality status, replace the photo |
 | Sections | Let AI suggest walls, windows, doors, balconies, pillars and roof edges. Correct them: draw, box, magic select, move points, change type, delete, undo |
 | Materials | 17 catalogue materials in 7 categories, colours, lifespan and care advice, custom materials, several designs per house |

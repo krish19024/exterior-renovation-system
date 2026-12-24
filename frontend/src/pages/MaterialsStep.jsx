@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import DesignTabs from '../components/DesignTabs.jsx'
 import MaterialCard from '../components/MaterialCard.jsx'
@@ -7,6 +7,18 @@ import PhotoCanvas from '../components/PhotoCanvas.jsx'
 import { Button, Loading, Notice } from '../components/ui.jsx'
 import { api } from '../services/api.js'
 import { isOpening, REGION_STYLE } from '../services/format.js'
+
+/** Saves once, when the picker closes. React's own onChange fires on every step while dragging. */
+function ColorPicker({ value, onPick }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    const done = () => el.value !== value && onPick(el.value)
+    el.addEventListener('change', done)
+    return () => el.removeEventListener('change', done)
+  })
+  return <input ref={ref} type="color" defaultValue={value} className="h-6 w-8 border-0 bg-transparent p-0" />
+}
 
 export default function MaterialsStep({ project, act }) {
   const [materials, setMaterials] = useState(null)
@@ -91,7 +103,7 @@ export default function MaterialsStep({ project, act }) {
                 ))}
                 <label className="flex h-9 items-center gap-2 rounded-md border border-[#aeb9b6] px-2 text-sm font-medium">
                   Custom
-                  <input key={current.color} type="color" defaultValue={current.color} onBlur={(e) => e.target.value !== current.color && apply(current.material_id, e.target.value)} className="h-6 w-8 border-0 bg-transparent p-0" />
+                  <ColorPicker key={current.color} value={current.color} onPick={(c) => apply(current.material_id, c)} />
                 </label>
               </div>
             </div>

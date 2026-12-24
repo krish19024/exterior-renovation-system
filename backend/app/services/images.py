@@ -10,7 +10,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from app.config import get_settings
 
-_FORMATS = {"JPEG": ".jpg", "PNG": ".png"}
+# MPO is what many phones save as .jpg: a normal JPEG with extra pictures behind it. Only the first is used
+_FORMATS = {"JPEG": ".jpg", "MPO": ".jpg", "PNG": ".png"}
 
 
 class ImageRejected(ValueError):
@@ -84,6 +85,8 @@ def validate_and_store(data: bytes, project_id: str) -> dict:
     img = _open(data)
     ext = _FORMATS[img.format]
     img = ImageOps.exif_transpose(img)
+    if img.mode.startswith("I"):  # 16-bit greyscale; convert() would clip it to white
+        img = Image.fromarray((np.asarray(img).astype(np.float32) / 257).clip(0, 255).astype(np.uint8))
     if img.width < s.min_width or img.height < s.min_height:
         raise ImageRejected(
             "too_small",

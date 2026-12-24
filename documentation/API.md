@@ -12,7 +12,7 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | --- | --- | --- |
 | `POST` | `/api/auth/guest` | Start working without an account |
 | `POST` | `/api/auth/register` | Create an account. A guest keeps their projects |
-| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/login` | Sign in. Projects made as a guest move into the account |
 | `POST` | `/api/auth/logout` | Sign out |
 | `GET` | `/api/auth/me` | Current user, or null |
 

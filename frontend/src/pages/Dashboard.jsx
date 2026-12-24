@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { useApp } from '../App.jsx'
 import BeforeAfter from '../components/BeforeAfter.jsx'
-import { Badge, Button, Field, IconButton, Loading, Modal, Notice, useToast } from '../components/ui.jsx'
+import ProjectForm from '../components/ProjectForm.jsx'
+import { Badge, Button, IconButton, Loading, Modal, Notice, useToast } from '../components/ui.jsx'
 import { api } from '../services/api.js'
 import { date, inr, STEPS } from '../services/format.js'
 
@@ -14,40 +15,6 @@ const INSTRUCTIONS = [
   ['Choose materials', 'Try paint, stone, tiles, panels and railings.'],
   ['Get the numbers', 'Areas, quantities and costs in one PDF for your contractor.'],
 ]
-
-function NewProject({ onClose }) {
-  const navigate = useNavigate()
-  const toast = useToast()
-  const [busy, setBusy] = useState(false)
-  const submit = async (e) => {
-    e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    setBusy(true)
-    try {
-      const p = await api.createProject({ name: f.get('name'), storeys: Number(f.get('storeys')), notes: f.get('notes') })
-      navigate(`/projects/${p.id}/photo`)
-    } catch (err) {
-      toast.bad(err)
-      setBusy(false)
-    }
-  }
-  return (
-    <Modal title="New project" onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Project name"><input name="name" required maxLength={80} placeholder="Parents' house, front side" className="field w-full" /></Field>
-        <Field label="Floors visible in the photo">
-          <select name="storeys" defaultValue="1" className="field w-full">
-            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </Field>
-        <Field label="Notes for the report (optional)">
-          <textarea name="notes" rows={2} maxLength={2000} className="field h-auto w-full py-2" />
-        </Field>
-        <Button type="submit" variant="primary" busy={busy} className="w-full">Create project</Button>
-      </form>
-    </Modal>
-  )
-}
 
 function ProjectCard({ project, onDelete }) {
   const step = STEPS.find((s) => s.key === project.status)
@@ -79,6 +46,7 @@ function ProjectCard({ project, onDelete }) {
 export default function Dashboard() {
   const { user, openAuth } = useApp()
   const toast = useToast()
+  const navigate = useNavigate()
   const [projects, setProjects] = useState(null)
   const [error, setError] = useState(null)
   const [creating, setCreating] = useState(false)
@@ -150,7 +118,12 @@ export default function Dashboard() {
       </section>
       {!projects?.length && list}
 
-      {creating && <NewProject onClose={() => setCreating(false)} />}
+      {creating && (
+        <ProjectForm
+          title="New project" action="Create project" onClose={() => setCreating(false)}
+          onSubmit={async (body) => navigate(`/projects/${(await api.createProject(body)).id}/photo`)}
+        />
+      )}
       {removing && (
         <Modal title={`Delete ${removing.name}?`} onClose={() => setRemoving(null)}>
           <p>The photo, sections, designs, estimates and reports are deleted. This cannot be undone.</p>
