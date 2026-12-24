@@ -127,7 +127,7 @@ export default function Dashboard() {
             </button>
           </div>
           <figure>
-            <BeforeAfter before="/demo-before.jpg" after="/demo-after.jpg" ratio="4 / 3" start={42} alt="sample house in Gujarat" />
+            <BeforeAfter before="/demo-before.jpg?v=2" after="/demo-after.jpg?v=2" ratio="4 / 3" start={42} alt="sample house in Gujarat" />
             <figcaption className="mt-2 text-sm text-[#b9d3cd]">
               Made with this app. Photo:{' '}
               <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dharusan,_Gujarat_384285,_India_-_panoramio.jpg">amrut joshi</a>,{' '}
