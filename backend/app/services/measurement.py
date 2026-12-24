@@ -138,6 +138,7 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
     masks = build_masks([i.shape for i in inputs], width, height)
     sizes: dict[str, tuple[float, float]] = {}
     front: dict[str, float] = {}  # real front-face area of the pixels each region owns
+    stretch: dict[str, float | None] = {}  # typed size / photo size, or None for a full width x height rectangle
 
     for i in inputs:
         sid, m = i.shape.id, i.manual
@@ -146,16 +147,20 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
             w, h = _oriented_size(ft)
         else:
             w, h = float(np.ptp(ft[:, 0])), float(np.ptp(ft[:, 1]))
+        photo_size = w * h
         w, h = m.get("width_ft") or w, m.get("height_ft") or h
         sizes[sid] = (w, h)
+        # With one typed side the outline keeps its shape and is stretched; two typed sides describe a rectangle
+        both = bool(m.get("width_ft") and m.get("height_ft"))
+        stretch[sid] = None if both else (w * h / photo_size if photo_size else 1.0)
         full_px = int(masks.full[sid].sum())
         owned_share = masks.owned[sid].sum() / full_px if full_px else 0
         if m.get("area_ft") and i.shape.type != "pillar":
             front[sid] = m["area_ft"]
-        elif m.get("width_ft") or m.get("height_ft"):
+        elif stretch[sid] is None:
             front[sid] = w * h * owned_share
         else:
-            front[sid] = scale.area(masks.owned[sid])
+            front[sid] = scale.area(masks.owned[sid]) * stretch[sid]
 
     results = []
     for i in inputs:
@@ -190,7 +195,8 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
         elif m.get("area_ft"):
             gross = net = m["area_ft"]
         else:
-            gross = w * h if has_dims else scale.area(masks.full[s.id])
+            k = stretch[s.id]
+            gross = w * h if k is None else scale.area(masks.full[s.id]) * k
             if s.type not in OPENINGS:
                 for j in inputs:
                     o = j.shape

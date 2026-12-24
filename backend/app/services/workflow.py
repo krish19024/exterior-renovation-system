@@ -233,6 +233,14 @@ def estimate_design(db: Session, project: Project, design: Design) -> dict:
     ]
     if any(x["method"] == "assumption_estimate" for x in result["lines"]):
         warnings.append("Some sizes rest on standard assumptions. Give one real measurement for a better estimate.")
+    if (
+        any(x["method"] in ("assumption_estimate", "reference_estimate") for x in result["lines"])
+        and not m["scale"]["perspective_corrected"]
+    ):
+        warnings.append(
+            "One scale is used for the whole photo. Sections nearer the camera than the reference come out too large, "
+            "and farther ones too small. Type their real size if you know it."
+        )
     result |= {
         "design_id": design.id,
         "design_name": design.name,

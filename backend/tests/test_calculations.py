@@ -294,3 +294,16 @@ def test_fit_quad_orders_corners():
     q = fit_quad([[900, 220], [100, 100], [100, 780], [900, 640]])
     assert q.tolist() == [[100, 100], [900, 220], [900, 640], [100, 780]]
     assert fit_quad([[0, 0], [100, 0], [100, 30], [30, 30], [30, 100], [0, 100]]) is None
+
+
+def test_one_typed_side_keeps_the_outline_shape():
+    triangle = [[100, 100], [300, 100], [100, 300]]  # half of its 200 x 200 px box
+    scale = scale_from_calibration(line_cal(200, 10), 400, 400)
+
+    def gross(**dims):
+        shape = Shape("w", "main_wall", triangle)
+        return measure_regions([MeasureInput(shape, manual=dims)], scale, 400, 400)[0]["gross_area"]
+
+    assert gross() == pytest.approx(50, rel=0.02)
+    assert gross(width_ft=20) == pytest.approx(100, rel=0.02)  # twice as wide, still a triangle
+    assert gross(width_ft=20, height_ft=10) == 200  # both sides typed: a full rectangle
