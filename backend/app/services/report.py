@@ -200,6 +200,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
         ),
         Paragraph("Before and after", H2),
         pair,
+        CondPageBreak(35 * mm),
         Paragraph("Selected materials", H2),
         _table(
             ["Section", "Material", "Category", "Colour"],
@@ -228,6 +229,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
         _table(["Surface", "Net size"], rows, [60, 40], {1}),
         Spacer(1, 2 * mm),
         Paragraph(f"Photo scale: {escape(m['scale']['note'])}. {escape(m['scale']['method_label'])}.", SMALL),
+        CondPageBreak(35 * mm),
         Paragraph("Measurements by section", H2),
         _table(
             ["Section", "W x H (ft)", "Gross", "Openings", "Overlaps", "Net", "How measured"],
@@ -247,6 +249,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
             {2, 3, 4, 5},
         ),
         Paragraph("Areas in sq ft; rft is running feet. Net = gross - openings - overlaps + side faces.", SMALL),
+        CondPageBreak(35 * mm),
         Paragraph("Material quantities", H2),
         _table(
             ["Section", "Material", "Base", "Wastage", "Required"],
@@ -307,6 +310,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
                 ),
             ]
         ),
+        CondPageBreak(35 * mm),
         Paragraph("Rate assumptions", H2),
         *_bullets(
             [
