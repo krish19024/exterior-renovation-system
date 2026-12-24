@@ -1,0 +1,26 @@
+# Secrets and local settings
+.env
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data: private photos, renders, reports, database
+backend/uploads/*
+backend/generated/*
+backend/reports/*
+!backend/**/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+
+# Downloaded AI models (fetched on first use, checksum verified)
+backend/models_cache/
+
+# Frontend
+node_modules/
+frontend/dist/
