@@ -3,7 +3,7 @@
 ## Measurements
 
 - Sizes come from one photograph, not a survey. Without a real measurement they rest on a standard door, window or floor height.
-- One scale covers the whole photo unless four corners are used. Sections nearer the camera come out too large and farther ones too small. In the sample project the pillar stands in front of the reference door and is measured as 13.7 ft high, which is probably too tall. Typing the real height fixes it.
+- One scale covers the whole photo unless four corners are used. Sections nearer the camera come out too large and farther ones too small. In the sample project the pillar stands in front of the reference door and is measured as 13.5 ft high, which is probably too tall. Typing the real height fixes it.
 - Four-corner correction is valid only for surfaces in that plane.
 - Hidden sides, the back of the house and areas behind trees or vehicles are not counted.
 - Accuracy has not been tested against houses measured on site.
