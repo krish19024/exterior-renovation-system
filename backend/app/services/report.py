@@ -207,7 +207,8 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
             [34, 40, 26, 14],
             set(),
         ),
-        PageBreak(),
+        CondPageBreak(120 * mm),
+        Spacer(1, 6 * mm),
         Paragraph("Areas and quantities", H1),
     ]
     totals = [
