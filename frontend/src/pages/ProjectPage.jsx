@@ -1,0 +1,135 @@
+import { Check } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+
+import { Button, Loading, Notice, useToast } from '../components/ui.jsx'
+import { api } from '../services/api.js'
+import { isOpening, STEPS } from '../services/format.js'
+import EstimateStep from './EstimateStep.jsx'
+import MaterialsStep from './MaterialsStep.jsx'
+import PhotoStep from './PhotoStep.jsx'
+import PreviewStep from './PreviewStep.jsx'
+import RegionsStep from './RegionsStep.jsx'
+import ReportStep from './ReportStep.jsx'
+
+const SCREENS = { photo: PhotoStep, regions: RegionsStep, materials: MaterialsStep, preview: PreviewStep, estimate: EstimateStep, report: ReportStep }
+
+/** Reason the user cannot leave a step yet, or null. */
+function blocker(project, step) {
+  const design = project.designs.find((d) => d.id === project.active_design_id)
+  if (!project.image) return step === 'photo' ? 'Upload a photo to continue' : null
+  if (step === 'regions' && !project.regions.some((r) => !isOpening(r.type))) return 'Mark at least one wall or surface'
+  if (step === 'materials' && !design.assignments.length) return 'Choose at least one material'
+  return null
+}
+
+function reachable(project, index) {
+  return STEPS.slice(0, index).every((s) => !blocker(project, s.key))
+}
+
+export default function ProjectPage() {
+  const { id, step } = useParams()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const [project, setProject] = useState(null)
+  const [error, setError] = useState(null)
+  const [moving, setMoving] = useState(false)
+  const queue = useRef(Promise.resolve())
+
+  useEffect(() => {
+    let live = true
+    api.project(id).then((p) => live && setProject(p)).catch((e) => live && setError(e.message))
+    return () => { live = false }
+  }, [id])
+
+  /**
+   * Run a change that returns the updated project. Changes run one at a time, so a slow reply can never
+   * overwrite a newer one. Resolves to the project, or null when it failed (the user has been told).
+   */
+  const act = useCallback((change) => {
+    const run = queue.current.then(async () => {
+      try {
+        const next = await change()
+        if (next?.designs) setProject(next)
+        return next ?? true
+      } catch (e) {
+        toast.bad(e)
+        return null
+      }
+    })
+    queue.current = run
+    return run
+  }, [toast])
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-24">
+        <Notice kind="bad">{error}</Notice>
+        <Link to="/" className="mt-4 inline-block font-semibold text-brand underline">Go to your projects</Link>
+      </main>
+    )
+  }
+  if (!project || project.id !== id) return <Loading>Opening project</Loading>
+
+  const nav = (el) => el?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  const index = STEPS.findIndex((s) => s.key === step)
+  if (index < 0) return <Navigate replace to={`/projects/${id}/${project.status}`} />
+  if (!reachable(project, index)) {
+    const last = STEPS.findLast((_, i) => reachable(project, i))
+    return <Navigate replace to={`/projects/${id}/${last.key}`} />
+  }
+
+  const Screen = SCREENS[step]
+  const why = blocker(project, step)
+  const next = STEPS[index + 1]
+  const go = async () => {
+    setMoving(true)
+    // Leaving the sections step is the user's confirmation of the outlines
+    const ok = step === 'regions' && project.regions.some((r) => !r.confirmed) ? await act(() => api.confirmRegions(id)) : true
+    setMoving(false)
+    if (ok) navigate(`/projects/${id}/${next.key}`)
+  }
+
+  return (
+    <>
+      <div className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
+          <h1 className="max-w-full truncate text-lg">{project.name}</h1>
+          <nav key={step} ref={nav} aria-label="Project steps" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 lg:ml-auto">
+            {STEPS.map((s, i) => {
+              const open = reachable(project, i)
+              const here = i === index
+              const done = i < index || (open && i < STEPS.findIndex((x) => x.key === project.status))
+              const body = (
+                <>
+                  <span className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${here ? 'bg-sun text-ink' : done ? 'bg-brand text-white' : 'border border-[#aeb9b6]'}`}>
+                    {done && !here ? <Check size={14} aria-label="Done" /> : i + 1}
+                  </span>
+                  {s.label}
+                </>
+              )
+              const look = `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap ${here ? 'bg-brand-soft text-brand-dark' : ''}`
+              return open
+                ? <Link key={s.key} to={`/projects/${id}/${s.key}`} aria-current={here ? 'step' : undefined} className={`${look} hover:bg-brand-soft`}>{body}</Link>
+                : <span key={s.key} aria-disabled className={`${look} text-[#7d8a87]`}>{body}</span>
+            })}
+          </nav>
+        </div>
+      </div>
+      <main className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 sm:px-6">
+        <Screen key={`${id}-${step}`} project={project} act={act} setProject={setProject} />
+      </main>
+      <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          {index > 0 ? <Button onClick={() => navigate(`/projects/${id}/${STEPS[index - 1].key}`)}>Back</Button> : <span />}
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="truncate text-sm text-muted max-sm:hidden">{why ?? 'Changes are saved automatically'}</span>
+            {next
+              ? <Button variant="primary" disabled={Boolean(why)} busy={moving} onClick={go}>{step === 'regions' ? 'Confirm sections' : `Continue to ${next.label.toLowerCase()}`}</Button>
+              : <Button onClick={() => navigate('/')}>All projects</Button>}
+          </div>
+        </div>
+      </footer>
+    </>
+  )
+}
