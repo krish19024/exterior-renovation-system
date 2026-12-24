@@ -14,11 +14,14 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    BaseDocTemplate,
+    CondPageBreak,
+    Frame,
     Image,
     KeepTogether,
     PageBreak,
+    PageTemplate,
     Paragraph,
-    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
@@ -81,16 +84,23 @@ def _image(path: Path, width: float, max_height: float) -> Image:
     return Image(buf, *size)
 
 
+class Lines(str):
+    """Cell text whose second line is shown small and muted."""
+
+
+def _cell(value, style, bold: bool) -> Paragraph:
+    text = escape(str(value))
+    if isinstance(value, Lines):
+        first, _, rest = text.partition("\n")
+        text = f'{first}<br/><font size="7" color="#5b6865">{rest}</font>'
+    return Paragraph(f"<b>{text}</b>" if bold else text, style)
+
+
 def _table(head: list[str], rows: list[list[str]], widths: list[float], right: set[int], total: bool = False) -> Table:
     data = [[Paragraph(escape(h), HEAD_R if i in right else HEAD) for i, h in enumerate(head)]]
     for n, row in enumerate(rows):
         bold = total and n == len(rows) - 1
-        data.append(
-            [
-                Paragraph(f"<b>{escape(str(c))}</b>" if bold else escape(str(c)), CELL_R if i in right else CELL)
-                for i, c in enumerate(row)
-            ]
-        )
+        data.append([_cell(c, CELL_R if i in right else CELL, bold) for i, c in enumerate(row)])
     scale = WIDTH / sum(widths)
     t = Table(data, [w * scale for w in widths], repeatRows=1)
     style = [
@@ -228,7 +238,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
                     num(r["openings_area"]) if r["openings_area"] else "-",
                     num(r["overlap_area"]) if r["overlap_area"] else "-",
                     f"{num(r['length_ft'])} rft" if r["type"] == "railing" else num(r["net_area"]),
-                    r["method_label"],
+                    r["method_label"].removesuffix(" estimate"),
                 ]
                 for r in m["regions"]
             ],
@@ -242,7 +252,7 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
             [
                 [
                     x["region_name"],
-                    f"{x['material_name']}\n{x['quantity']['formula']}",
+                    Lines(f"{x['material_name']}\n{x['quantity']['formula']}"),
                     num(x["quantity"]["base"]),
                     f"{num(x['quantity']['wastage'])} ({num(x['wastage_pct'])}%)",
                     f"{num(x['quantity']['final'])} {x['quantity']['unit']}",
@@ -252,13 +262,14 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
             [28, 64, 14, 22, 24],
             {2, 3, 4},
         ),
-        PageBreak(),
+        CondPageBreak(110 * mm),
+        Spacer(1, 6 * mm),
         Paragraph("Cost estimate", H1),
         _table(
             ["Section and material", "Size", "Quantity", "Material rate", "Material", "Labour rate", "Labour", "Total"],
             [
                 [
-                    f"{x['region_name']}: {x['material_name']}",
+                    Lines(f"{x['region_name']}\n{x['material_name']}"),
                     f"{num(x['measure'])} {x['measure_unit']}",
                     f"{num(x['quantity']['final'])} {x['quantity']['unit']}",
                     f"{inr(x['material_rate'])} / {x['rate_unit']}",
@@ -304,7 +315,8 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
                 "Scaffolding, surface repair, demolition, transport and taxes are not included.",
             ]
         ),
-        PageBreak(),
+        CondPageBreak(120 * mm),
+        Spacer(1, 6 * mm),
         Paragraph("Assumptions and limitations", H1),
         Paragraph("Read this page before discussing prices with a contractor.", BODY),
         Paragraph("Measurements", H2),
@@ -341,14 +353,9 @@ def build_report(*, app_name: str, project, design, estimate: dict, original: Pa
         ]
 
     buf = io.BytesIO()
-    SimpleDocTemplate(
-        buf,
-        pagesize=A4,
-        leftMargin=18 * mm,
-        rightMargin=18 * mm,
-        topMargin=16 * mm,
-        bottomMargin=18 * mm,
-        title=f"{project.name}: exterior renovation report",
-        author=app_name,
-    ).build(story, onFirstPage=frame, onLaterPages=frame)
+    doc = BaseDocTemplate(buf, pagesize=A4, title=f"{project.name}: exterior renovation report", author=app_name)
+    # No inner padding, so text lines up with the full-width tables
+    body = Frame(18 * mm, 18 * mm, WIDTH, A4[1] - 34 * mm, 0, 0, 0, 0)
+    doc.addPageTemplates(PageTemplate("page", [body], onPage=frame))
+    doc.build(story)
     return buf.getvalue()
