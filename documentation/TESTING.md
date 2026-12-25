@@ -8,7 +8,7 @@ Results from 25 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft 
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 4` | 91 passed in about 65 s |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 4` | 92 passed in about 50 s |
 | Python lint | `.venv\Scripts\ruff check app tests` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |

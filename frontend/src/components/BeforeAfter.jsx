@@ -6,10 +6,10 @@ export default function BeforeAfter({ before, after, ratio, alt = 'house', start
   const [at, setAt] = useState(start)
   return (
     <div className={`relative w-full touch-pan-y overflow-hidden rounded-xl bg-ink select-none has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${className}`} style={{ aspectRatio: ratio }}>
-      <img src={after} alt={`Redesigned ${alt}`} className="absolute inset-0 size-full object-cover object-top" draggable={false} />
+      <img src={after} alt={`Redesigned ${alt}`} className="absolute inset-0 size-full object-cover object-left-top" draggable={false} />
       <img
         src={before} alt={`Original ${alt}`} draggable={false}
-        className="absolute inset-0 size-full object-cover object-top" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
+        className="absolute inset-0 size-full object-cover object-left-top" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
       />
       <span className="absolute top-3 left-3 rounded-md bg-ink/80 px-2.5 py-1 text-sm font-medium text-white">Before</span>
       <span className="absolute top-3 right-3 rounded-md bg-sun px-2.5 py-1 text-sm font-medium text-ink">After</span>

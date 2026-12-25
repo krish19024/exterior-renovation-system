@@ -92,10 +92,10 @@ export default function Dashboard() {
           </button>
         </div>
         <figure className="px-2.5">
-          <BeforeAfter before="/demo-before.jpg?v=3" after="/demo-after.jpg?v=3" className="aspect-[4/3] md:aspect-[16/9]" start={42} grip="34%" alt="sample house in Gujarat" />
+          <BeforeAfter before="/demo-before.jpg?v=4" after="/demo-after.jpg?v=4" className="aspect-[4/3] md:aspect-[16/9]" start={27} grip="34%" alt="sample house in Surat" />
           <figcaption className="px-1 pt-2 text-right text-xs text-muted">
             Made with this app. Photo:{' '}
-            <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dharusan,_Gujarat_384285,_India_-_panoramio.jpg">amrut joshi</a>,{' '}
+            <a className="underline" href="https://commons.wikimedia.org/wiki/File:Beautiful_Bungloww,Surat_-_panoramio.jpg">Raman Patel</a>,{' '}
             <a className="underline" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited.
           </figcaption>
         </figure>

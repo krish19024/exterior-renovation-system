@@ -11,4 +11,4 @@ All four photos come from Wikimedia Commons and may be shared under the licences
 
 ## Example output
 
-`output/` and `../documentation/screenshots/` contain edited versions of `house_gujarat_parapet.jpg` (CC BY 3.0) and `house_karnataka_side.jpg` (CC0), made with this app. So do `demo-before.jpg` and `demo-after.jpg` in `../frontend/public/`.
+`output/` and `../documentation/screenshots/` contain edited versions of `house_gujarat_parapet.jpg` (CC BY 3.0) and `house_karnataka_side.jpg` (CC0), made with this app. `demo-before.jpg` and `demo-after.jpg` in `../frontend/public/` are a cropped and an edited version of `house_surat_bungalow.jpg` (CC BY 3.0).
