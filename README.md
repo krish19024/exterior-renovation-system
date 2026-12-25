@@ -28,6 +28,18 @@ It is a planning tool. Previews are conceptual and costs are advisory. It does n
 
 Every size is labelled **User measured**, **Manual correction**, **Reference-based estimate** or **Assumption-based estimate**.
 
+### Screenshots
+
+| | |
+| --- | --- |
+| ![Dashboard](documentation/screenshots/01-dashboard.png)<br>Dashboard | ![Photo upload](documentation/screenshots/02-upload.png)<br>Photo upload and quality check |
+| ![AI sections](documentation/screenshots/03-ai-sections.png)<br>Sections suggested by AI | ![Editing sections](documentation/screenshots/04-edit-sections.png)<br>Correcting a section |
+| ![Materials](documentation/screenshots/05-materials.png)<br>Choosing materials | ![Comparing designs](documentation/screenshots/10-compare-designs.png)<br>Comparing two designs |
+| ![Estimate](documentation/screenshots/07-estimate.png)<br>Areas, quantities and costs | ![Report](documentation/screenshots/08-report.png)<br>Report summary |
+| ![Material catalogue](documentation/screenshots/11-catalogue.png)<br>Material catalogue | ![PDF report](documentation/screenshots/12-pdf-report.png)<br>Pages of the downloaded PDF |
+
+The app also works on phones: [phone screenshot](documentation/screenshots/09-phone.png).
+
 ## 3. Technology stack
 
 | Part | Tools |
@@ -80,7 +92,21 @@ Open <http://127.0.0.1:8000>. Try it with a photo from [`sample_data/`](sample_d
 
 The first AI detection downloads about 55 MB of model files, once. To fetch them ahead of time, run `python -m app.scripts.download_models` from `backend/` with the same Python.
 
-**Development with live reload:** keep the backend running, then run `npm run dev` in `frontend/` and open <http://localhost:5173>.
+### Using the app
+
+1. **Create a project.** Select **Create new project** and give it a name. No account is needed.
+2. **Upload a photo.** Use a clear, straight view of the front in daylight. To try the app, use `sample_data/house_gujarat_parapet.jpg`.
+3. **Mark the sections.** Select **Find sections with AI**, then check every outline. Delete wrong ones. Add missing ones with **Magic select** (one click), **Draw** (click around the edge) or **Box** (drag). Mark windows and doors too, so they are left out of the wall area.
+4. **Choose materials.** Select a section, then **Apply** on a material. Shift-click selects several sections.
+5. **Preview.** Drag the slider to compare before and after. **Copy to new design** lets you try other materials and compare the results.
+6. **Estimate.** Select **Add one real measurement**, click both ends of something you can measure, such as a door, and enter its length in feet. Replace the sample rates with local ones.
+7. **Download the PDF** from the report page.
+
+Changes are saved automatically. Guest projects stay in the same browser. Create an account to open them on another device.
+
+### Development and settings
+
+**Live reload:** keep the backend running, then run `npm run dev` in `frontend/` and open <http://localhost:5173>.
 
 **Settings:** copy `backend/.env.example` to `backend/.env`. All settings are optional. `.env` is ignored by Git.
 

@@ -39,7 +39,10 @@ const addAs = async (type, count) => {
   await page.click('text=Add section')
   await page.waitForSelector(`text=Sections (${count})`)
 }
-const tool = (name) => page.click(`[aria-label=Tools] >> text=${name}`)
+const tool = async (name) => {
+  await page.click(`[aria-label=Tools] >> text=${name}`)
+  await page.waitForTimeout(100) // the photo is redrawn on the next frame
+}
 const total = async () => Number((await page.locator('p:has-text("Estimated total") span').last().innerText()).replace(/[^\d.]/g, ''))
 const rendered = async () => {
   await page.waitForSelector('main input[type=range]', { timeout: 60_000 })
@@ -127,9 +130,12 @@ try {
     assert.notEqual(scaled, before)
     const rate = page.locator('[aria-label^="Pillar"][aria-label*="material rate"]')
     await rate.fill('360')
+    const place = await page.evaluate(() => { window.scrollTo(0, 300); return window.scrollY })
+    assert.ok(place > 0)
     await rate.press('Enter')
     await page.waitForFunction((old) => !document.body.innerText.includes(old), new Intl.NumberFormat('en-IN').format(scaled))
     assert.ok(await total() > scaled)
+    assert.equal(await page.evaluate(() => window.scrollY), place) // saving must not move the page
   })
   await step('download the PDF', async () => {
     await page.click('text=Continue to report')

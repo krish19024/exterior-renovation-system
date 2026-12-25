@@ -1,6 +1,10 @@
 # Testing
 
-Results from 24 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
+## Summary
+
+All automated checks pass. The complete workflow, from a new project to the downloaded PDF, runs without browser errors. No known defects are open. What was not tested is listed at the end.
+
+Results from 25 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
 
 | Check | Command | Result |
 | --- | --- | --- |
@@ -20,6 +24,7 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Preview:** pixels outside the chosen sections stay identical. An AI reply cannot change the rest of the house.
 - **Report:** PDF totals match the app.
 - **Privacy:** one user cannot open another user's project or images.
+- **Screen position:** changing a rate keeps the page where it is.
 - **AI models:** the real models run on sample photos, including one with no building.
 
 ## Checked with one-off browser scripts

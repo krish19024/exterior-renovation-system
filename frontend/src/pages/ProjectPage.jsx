@@ -37,6 +37,14 @@ export default function ProjectPage() {
   const [moving, setMoving] = useState(false)
   const [editing, setEditing] = useState(false)
   const queue = useRef(Promise.resolve())
+  const nav = useRef(null)
+  const ready = Boolean(project)
+
+  // On a phone, bring the current step into view. Only the step bar moves, never the page
+  useEffect(() => {
+    const here = nav.current?.querySelector('[aria-current]')
+    if (here) nav.current.scrollLeft += here.getBoundingClientRect().left - nav.current.getBoundingClientRect().left - (nav.current.clientWidth - here.clientWidth) / 2
+  }, [step, ready])
 
   useEffect(() => {
     let live = true
@@ -73,7 +81,6 @@ export default function ProjectPage() {
   }
   if (!project || project.id !== id) return <Loading>Opening project</Loading>
 
-  const nav = (el) => el?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   const index = STEPS.findIndex((s) => s.key === step)
   if (index < 0) return <Navigate replace to={`/projects/${id}/${project.status}`} />
   if (!reachable(project, index)) {
@@ -100,7 +107,7 @@ export default function ProjectPage() {
             <h1 className="min-w-0 truncate text-lg">{project.name}</h1>
             <IconButton icon={Pencil} label="Edit project name, floors and notes" onClick={() => setEditing(true)} className="text-muted" />
           </div>
-          <nav key={step} ref={nav} aria-label="Project steps" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 lg:ml-auto">
+          <nav ref={nav} aria-label="Project steps" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 lg:ml-auto">
             {STEPS.map((s, i) => {
               const open = reachable(project, i)
               const here = i === index
