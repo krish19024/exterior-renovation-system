@@ -1,7 +1,7 @@
 ---
 title: Facade Planner
 emoji: 🏠
-colorFrom: green
+colorFrom: gray
 colorTo: yellow
 sdk: docker
 app_port: 7860

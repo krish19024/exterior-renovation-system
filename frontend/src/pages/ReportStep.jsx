@@ -51,12 +51,12 @@ export default function ReportStep({ project, act }) {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_340px]">
-      <div className="min-w-0 space-y-8">
+      <div className="min-w-0 space-y-12">
         <div className="grid gap-3 sm:grid-cols-2">
-          {[['Original', project.image.url], ['Redesigned (conceptual preview)', design.image_url]].map(([t, src]) => <figure key={t}><img src={src} alt={t} className="aspect-[4/3] w-full rounded-lg object-cover" /><figcaption className="mt-1.5 text-sm font-medium">{t}</figcaption></figure>)}
+          {[['Original', project.image.url], ['Redesigned (conceptual preview)', design.image_url]].map(([t, src]) => <figure key={t}><img src={src} alt={t} className="aspect-[4/3] w-full rounded-xl object-cover" /><figcaption className="mt-1.5 text-sm font-medium">{t}</figcaption></figure>)}
         </div>
         <section>
-          <h2 className="mb-3 text-xl">Materials and quantities</h2>
+          <h2 className="mb-4 text-2xl">Materials and quantities</h2>
           <div className="panel relative overflow-x-auto">
             <table className="w-full min-w-[640px]">
               <thead><tr className="border-b border-line text-left text-sm text-muted">{['Section', 'Material', 'Net size', 'Required', 'Cost'].map((h, i) => <th key={h} scope="col" className={`px-3 py-2 font-semibold ${i > 1 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
@@ -74,11 +74,11 @@ export default function ReportStep({ project, act }) {
             </table>
           </div>
         </section>
-        <section><h2 className="mb-3 text-xl">Cost by category</h2><div className="panel relative overflow-x-auto"><CategoryTotals estimate={estimate} /></div></section>
+        <section><h2 className="mb-4 text-2xl">Cost by category</h2><div className="panel relative overflow-x-auto"><CategoryTotals estimate={estimate} /></div></section>
       </div>
-      <aside className="panel space-y-4 p-5 lg:sticky lg:top-4">
-        <div><h2 className="text-lg">{project.name}</h2><p className="text-muted">{design.name}</p></div>
-        <p className="text-3xl font-bold tabular-nums">{inr(estimate.grand_total)}</p>
+      <aside className="panel space-y-5 p-6 lg:sticky lg:top-4">
+        <div><h2 className="text-xl">{project.name}</h2><p className="text-muted">{design.name}</p></div>
+        <p className="text-5xl font-semibold tracking-tight tabular-nums">{inr(estimate.grand_total)}</p>
         <Button variant="primary" icon={Download} busy={busy} disabled={!estimate.lines.length} onClick={download} className="w-full">Download PDF report</Button>
         <dl className="grid grid-cols-2 gap-y-1.5 border-t border-line pt-4 text-sm">
           {[['Wall area', `${num(s.wall_area)} sq ft`], ['Balcony area', `${num(s.balcony_area)} sq ft`], ['Pillar area', `${num(s.pillar_area)} sq ft`], ['Railing length', `${num(s.railing_length)} ft`]].map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>)}

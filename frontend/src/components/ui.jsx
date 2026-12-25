@@ -2,19 +2,22 @@ import { AlertTriangle, CheckCircle2, Info, LoaderCircle, X } from 'lucide-react
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 const BUTTON = {
-  primary: 'bg-brand text-white hover:bg-brand-dark disabled:bg-[#9db3ae]',
-  secondary: 'border border-[#aeb9b6] bg-white text-ink hover:border-brand hover:bg-brand-soft disabled:text-[#8b9794] disabled:bg-white disabled:border-line',
-  ghost: 'text-brand hover:bg-brand-soft disabled:text-[#8b9794]',
+  primary: 'bg-brand text-white hover:bg-brand-dark disabled:bg-[#8f8f8f]',
+  secondary: 'border border-edge bg-white text-ink hover:border-brand hover:bg-brand-soft disabled:text-[#8a8a8a] disabled:bg-white disabled:border-line',
+  ghost: 'text-ink hover:bg-brand-soft disabled:text-[#8a8a8a]',
   danger: 'text-bad hover:bg-bad-soft',
+  // On the dark dock
+  dock: 'bg-white/10 text-white hover:bg-white/20',
+  light: 'bg-white text-ink hover:bg-sun disabled:bg-white/20 disabled:text-white/70',
 }
 
 export function Button({ variant = 'secondary', size = 'md', busy, icon: Icon, className = '', children, disabled, ...rest }) {
-  const dims = size === 'sm' ? 'h-9 px-3 text-sm' : 'h-11 px-4'
+  const dims = size === 'sm' ? 'h-9 px-3 text-sm' : 'h-11 px-5'
   return (
     <button
       type="button"
       disabled={disabled || busy}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors ${dims} ${BUTTON[variant]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors ${dims} ${BUTTON[variant]} ${className}`}
       {...rest}
     >
       {busy ? <LoaderCircle size={17} className="animate-spin" aria-hidden /> : Icon && <Icon size={17} aria-hidden />}
@@ -29,7 +32,7 @@ export function IconButton({ icon: Icon, label, active, className = '', ...rest 
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md transition-colors disabled:opacity-40 ${active ? 'bg-brand text-white' : 'text-ink hover:bg-brand-soft'} ${className}`}
+      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${active ? 'bg-brand text-white' : 'text-ink hover:bg-brand-soft'} ${className}`}
       {...rest}
     >
       <Icon size={18} aria-hidden />
@@ -39,9 +42,9 @@ export function IconButton({ icon: Icon, label, active, className = '', ...rest 
 
 const NOTICE = {
   info: { icon: Info, box: 'bg-brand-soft', tone: 'text-brand' },
-  warn: { icon: AlertTriangle, box: 'bg-sun-soft', tone: 'text-[#8a5a00]' },
+  warn: { icon: AlertTriangle, box: 'bg-sun-soft', tone: 'text-[#7a5a00]' },
   bad: { icon: AlertTriangle, box: 'bg-bad-soft', tone: 'text-bad' },
-  good: { icon: CheckCircle2, box: 'bg-brand-soft', tone: 'text-brand' },
+  good: { icon: CheckCircle2, box: 'bg-good-soft', tone: 'text-good' },
 }
 
 export function Notice({ kind = 'info', children, action, className = '' }) {
@@ -66,8 +69,8 @@ export function Loading({ children = 'Loading' }) {
 export function Badge({ children, tone = 'plain' }) {
   const tones = {
     plain: 'bg-plaster text-muted',
-    good: 'bg-brand-soft text-brand-dark',
-    warn: 'bg-sun-soft text-[#7a5000]',
+    good: 'bg-good-soft text-good',
+    warn: 'bg-sun-soft text-[#6b5000]',
   }
   return <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>{children}</span>
 }
@@ -86,11 +89,11 @@ export function Modal({ title, onClose, children, width = 'max-w-md' }) {
       aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onMouseDown={(e) => e.target === ref.current && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-xl p-0 text-ink shadow-2xl backdrop:bg-ink/55`}
+      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl p-0 text-ink shadow-2xl backdrop:bg-ink/70`}
     >
-      <div className="p-6">
+      <div className="p-6 sm:p-8">
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-xl">{title}</h2>
+          <h2 id={titleId} className="text-2xl">{title}</h2>
           <IconButton icon={X} label="Close" onClick={onClose} className="-mt-1.5 -mr-2" />
         </div>
         {children}
@@ -157,7 +160,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 lg:right-auto lg:bottom-5 lg:left-0 lg:w-104 lg:pl-5">
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto w-full max-w-md shadow-lg">
             <Notice kind={t.kind} action={(

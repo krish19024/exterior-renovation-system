@@ -23,13 +23,13 @@ const LIMITS = [
   ['No structural check', 'Heavy stone, new railings and upper-floor cladding need a qualified professional.'],
 ]
 
-const Section = ({ title, children }) => <section className="mt-12"><h2 className="mb-4 text-2xl">{title}</h2>{children}</section>
+const Section = ({ title, children }) => <section className="grid gap-6 border-t border-line py-12 lg:grid-cols-[4fr_8fr] lg:gap-10"><h2 className="text-3xl sm:text-4xl">{title}</h2><div className="min-w-0">{children}</div></section>
 
 export default function HowItWorks() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl">How the numbers are made</h1>
-      <p className="mt-3 max-w-[65ch] text-lg text-muted">Every figure can be traced back to a size, a rate or a stated assumption.</p>
+    <main className="wrap pt-10 pb-12 sm:pt-14">
+      <h1 className="display rise mx-auto max-w-[11ch] text-center">How the numbers are made</h1>
+      <p className="mx-auto mt-6 mb-16 max-w-[46ch] text-center text-balance text-lg text-muted">Every figure can be traced back to a size, a rate or a stated assumption.</p>
       <Section title="Where each result comes from">
         <dl className="panel divide-y divide-line">{SOURCES.map(([t, d]) => <div key={t} className="grid gap-1 px-5 py-4 sm:grid-cols-[180px_1fr]"><dt className="font-semibold">{t}</dt><dd className="text-muted">{d}</dd></div>)}</dl>
       </Section>

@@ -33,11 +33,12 @@ class ErrorBoundary extends Component {
 }
 
 function Header({ user, onAuth, onSignOut }) {
-  const link = ({ isActive }) => `rounded-md px-3 py-2 text-sm font-medium hover:bg-brand-soft ${isActive ? 'text-brand' : 'text-ink'}`
+  const { pathname } = useLocation()
+  const link = ({ isActive }) => `rounded-lg px-2.5 py-2 text-[15px] font-medium hover:bg-ink/5 sm:px-3.5 ${isActive ? 'underline decoration-1 underline-offset-8' : ''}`
   return (
-    <header className="border-b border-line bg-white">
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-1 px-4 sm:gap-2 sm:px-6">
-        <Link to="/" className="mr-auto flex items-center gap-2.5 text-lg font-bold tracking-tight">
+    <header className={pathname === '/' ? 'bg-canvas' : ''}>
+      <div className="wrap flex h-18 items-center gap-1 sm:gap-2">
+        <Link to="/" className="mr-auto flex items-center gap-2.5 text-xl font-semibold tracking-tight">
           <img src="/favicon.svg" alt="" className="size-8" /> <span className="max-sm:sr-only">Facade Planner</span>
         </Link>
         <nav className="flex" aria-label="Main">
@@ -63,7 +64,7 @@ const framed = window.self !== window.top
 function OpenInTab() {
   return (
     <main className="mx-auto max-w-lg px-4 py-24 text-center">
-      <h1 className="text-2xl">Facade Planner</h1>
+      <h1 className="text-4xl">Facade Planner</h1>
       <p className="mt-3">Open the app in its own tab, so it can save your projects.</p>
       <a href={window.location.href} target="_blank" rel="noopener" className="mt-5 inline-block rounded-lg bg-brand px-5 py-3 font-semibold text-white">Open Facade Planner</a>
     </main>

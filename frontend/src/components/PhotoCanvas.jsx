@@ -134,7 +134,7 @@ export default function PhotoCanvas({
   return (
     <div
       ref={holder} role="group" aria-label={label}
-      className="relative overflow-hidden rounded-lg bg-[#26312f]"
+      className="relative overflow-hidden rounded-xl bg-[#222222]"
       style={{ height: size.h, cursor: busy ? 'progress' : drawing ? 'crosshair' : hover ? 'pointer' : view.zoom > 1 ? 'grab' : 'default' }}
     >
       <Stage
@@ -165,7 +165,7 @@ export default function PhotoCanvas({
               setView(next)
             }}
           >
-            {photo ? <KonvaImage image={photo} width={image.width} height={image.height} preventDefault={!scrolls} /> : <Rect width={image.width} height={image.height} fill="#39464a" />}
+            {photo ? <KonvaImage image={photo} width={image.width} height={image.height} preventDefault={!scrolls} /> : <Rect width={image.width} height={image.height} fill="#3a3a3a" />}
             {ordered.map((r) => {
               const points = live?.id === r.id ? live.points : r.polygon
               const color = REGION_STYLE[r.type].color
@@ -189,7 +189,7 @@ export default function PhotoCanvas({
                     ctx.restore()
                     if (on) {
                       ctx.save()
-                      ctx.strokeStyle = '#16211f'
+                      ctx.strokeStyle = '#222222'
                       ctx.lineWidth = px(6)
                       ctx.stroke()
                       ctx.restore()
@@ -211,8 +211,8 @@ export default function PhotoCanvas({
               const w = text.length * 7.2 + 16
               return (
                 <Group key={r.id} x={x} y={y} scaleX={1 / scale} scaleY={1 / scale} listening={false}>
-                  <Rect x={-w / 2} y={-13} width={w} height={26} cornerRadius={5} fill="#16211f" opacity={0.86} />
-                  <Text x={-w / 2} y={-13} width={w} height={26} align="center" verticalAlign="middle" text={text} fill="#fff" fontSize={13} fontFamily="Archivo Variable" />
+                  <Rect x={-w / 2} y={-13} width={w} height={26} cornerRadius={5} fill="#222222" opacity={0.86} />
+                  <Text x={-w / 2} y={-13} width={w} height={26} align="center" verticalAlign="middle" text={text} fill="#fff" fontSize={13} fontFamily="Inter Tight Variable" />
                 </Group>
               )
             })}
@@ -222,13 +222,13 @@ export default function PhotoCanvas({
               const mid = [(q[0] + next[0]) / 2, (q[1] + next[1]) / 2]
               if (Math.hypot(next[0] - q[0], next[1] - q[1]) < px(34)) return null
               const insert = () => commit([...activePoints.slice(0, i + 1), mid, ...activePoints.slice(i + 1)])
-              return <Circle key={`m${i}`} handle x={mid[0]} y={mid[1]} radius={px(5)} hitStrokeWidth={px(12)} fill="#16211f" stroke="#fff" strokeWidth={px(1.5)} opacity={0.75} onClick={insert} onTap={insert} />
+              return <Circle key={`m${i}`} handle x={mid[0]} y={mid[1]} radius={px(5)} hitStrokeWidth={px(12)} fill="#222222" stroke="#fff" strokeWidth={px(1.5)} opacity={0.75} onClick={insert} onTap={insert} />
             })}
             {active && activePoints.map((q, i) => {
               const drop = () => { if (activePoints.length > 3) commit(activePoints.filter((_, j) => j !== i)) }
               return (
                 <Circle
-                  key={`p${i}`} handle x={q[0]} y={q[1]} radius={px(7)} hitStrokeWidth={px(14)} fill="#fff" stroke="#0e5a50" strokeWidth={px(3)} draggable
+                  key={`p${i}`} handle x={q[0]} y={q[1]} radius={px(7)} hitStrokeWidth={px(14)} fill="#fff" stroke="#222222" strokeWidth={px(3)} draggable
                   dragBoundFunc={(pos) => ({
                     x: Math.min(left + view.x + image.width * scale, Math.max(left + view.x, pos.x)),
                     y: Math.min(top + view.y + image.height * scale, Math.max(top + view.y, pos.y)),
@@ -243,20 +243,20 @@ export default function PhotoCanvas({
             {box && <Line points={flat(rectFrom(box.from, box.to))} closed stroke="#f2b233" strokeWidth={px(2.5)} fill="rgba(242,178,51,.25)" listening={false} />}
             {draft?.length > 0 && (
               <Group listening={false}>
-                <Line points={flat(draft)} closed={tool !== 'draw'} stroke="#16211f" strokeWidth={px(5)} />
+                <Line points={flat(draft)} closed={tool !== 'draw'} stroke="#222222" strokeWidth={px(5)} />
                 <Line points={flat(draft)} closed={tool !== 'draw'} stroke="#f2b233" strokeWidth={px(2.5)} fill={tool === 'draw' ? undefined : 'rgba(242,178,51,.35)'} />
-                {tool === 'draw' && draft.map((q, i) => <Circle key={i} x={q[0]} y={q[1]} radius={px(i === 0 ? 8 : 5)} fill={i === 0 ? '#f2b233' : '#fff'} stroke="#16211f" strokeWidth={px(2)} />)}
+                {tool === 'draw' && draft.map((q, i) => <Circle key={i} x={q[0]} y={q[1]} radius={px(i === 0 ? 8 : 5)} fill={i === 0 ? '#f2b233' : '#fff'} stroke="#222222" strokeWidth={px(2)} />)}
               </Group>
             )}
             {marks.length > 1 && (
               <Group listening={false}>
-                <Line points={flat(marks)} closed={marks.length === 4} stroke="#16211f" strokeWidth={px(6)} />
+                <Line points={flat(marks)} closed={marks.length === 4} stroke="#222222" strokeWidth={px(6)} />
                 <Line points={flat(marks)} closed={marks.length === 4} stroke="#f2b233" strokeWidth={px(3)} />
               </Group>
             )}
             {marks.map((q, i) => (
               <Circle
-                key={`k${i}`} handle x={q[0]} y={q[1]} radius={px(8)} hitStrokeWidth={px(14)} fill="#f2b233" stroke="#16211f" strokeWidth={px(2.5)}
+                key={`k${i}`} handle x={q[0]} y={q[1]} radius={px(8)} hitStrokeWidth={px(14)} fill="#f2b233" stroke="#222222" strokeWidth={px(2.5)}
                 draggable={Boolean(onMark)}
                 onDragMove={(e) => { e.cancelBubble = true; onMark(i, [e.target.x(), e.target.y()]) }}
                 onDragEnd={(e) => { e.cancelBubble = true }}

@@ -180,14 +180,14 @@ export default function RegionsStep({ project, act }) {
 
         {project.regions.length === 0 && !draft.length ? (
           <div className="space-y-3">
-            <h2 className="text-2xl">Mark the parts of your house</h2>
+            <h2 className="text-3xl">Mark the parts of your house</h2>
             <p className="text-muted">Each part can get its own material. Windows and doors are marked too, so they stay as they are and are taken out of the wall area.</p>
             {ai ? <Button variant="primary" icon={Sparkles} busy={Boolean(busy)} onClick={detect}>Find sections with AI</Button> : <Notice>AI detection is off on this server. Use Draw or Box.</Notice>}
           </div>
         ) : project.regions.length > 0 && (
           <div>
             <h2 className="mb-2 text-lg">Sections ({project.regions.length})</h2>
-            <ul className="panel max-h-[46vh] divide-y divide-line overflow-y-auto">
+            <ul className="panel max-h-[46vh] divide-y divide-line overflow-y-auto overflow-x-hidden">
               {project.regions.map((r) => (
                 <li key={r.id}>
                   <button type="button" aria-pressed={selected === r.id} onClick={() => { pickTool('select'); setSelected(r.id) }} className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm ${selected === r.id ? 'bg-brand-soft' : 'hover:bg-plaster'}`}>

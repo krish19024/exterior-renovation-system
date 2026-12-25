@@ -47,12 +47,12 @@ export default function PreviewStep({ project, act }) {
         <section className="min-w-0">
           <div className="relative mx-auto" style={view === 'slider' || !design.image_url ? { maxWidth: `calc(max(340px, 100vh - 330px) * ${width / height})` } : undefined}>
           {!design.image_url ? (
-            <img src={url} alt="Your house" className="w-full rounded-lg" />
+            <img src={url} alt="Your house" className="w-full rounded-xl" />
           ) : view === 'slider' ? (
             <BeforeAfter key={design.id} before={url} after={design.image_url} ratio={`${width} / ${height}`} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
-              {[['Before', url], ['After', design.image_url]].map(([t, src]) => <figure key={t}><img src={src} alt={`${t} renovation`} className="w-full rounded-lg" /><figcaption className="mt-1.5 text-sm font-medium">{t}</figcaption></figure>)}
+              {[['Before', url], ['After', design.image_url]].map(([t, src]) => <figure key={t}><img src={src} alt={`${t} renovation`} className="w-full rounded-xl" /><figcaption className="mt-1.5 text-sm font-medium">{t}</figcaption></figure>)}
             </div>
           )}
           {busy && (
@@ -69,11 +69,11 @@ export default function PreviewStep({ project, act }) {
           {design.assignments.length === 0 && <Notice kind="warn">This design has no materials yet. Go back to choose some.</Notice>}
           {design.stale && !busy && <Notice kind="warn">Materials or sections changed after this picture was made.</Notice>}
           <div>
-            <h2 className="mb-2 text-lg">{design.name}</h2>
+            <h2 className="mb-3 text-2xl">{design.name}</h2>
             <ul className="panel divide-y divide-line">
               {design.assignments.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 px-3 py-2.5">
-                  <span className="size-8 shrink-0 rounded border border-ink/20" style={{ background: a.color }} />
+                  <span className="size-9 shrink-0 rounded-lg border border-ink/20" style={{ background: a.color }} />
                   <span className="min-w-0"><span className="block truncate text-sm text-muted">{names[a.region_id]?.name}</span><span className="block font-medium">{a.material_name}</span></span>
                 </li>
               ))}
@@ -93,9 +93,9 @@ export default function PreviewStep({ project, act }) {
       </div>
 
       {project.designs.length > 1 && (
-        <section className="border-t border-line pt-6">
-          <h2 className="mb-3 text-xl">Compare your designs</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <section className="pt-10">
+          <h2 className="mb-6 text-3xl sm:text-4xl">Compare your designs</h2>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {project.designs.map((d) => (
               <button key={d.id} type="button" aria-pressed={d.id === design.id} onClick={() => act(() => api.updateProject(project.id, { active_design_id: d.id }))} className={`panel overflow-hidden text-left ${d.id === design.id ? 'ring-2 ring-brand' : 'hover:border-brand'}`}>
                 <img src={d.image_url ?? url} alt="" className="aspect-[3/2] w-full object-cover" />

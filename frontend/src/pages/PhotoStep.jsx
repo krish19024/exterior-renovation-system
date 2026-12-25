@@ -56,18 +56,18 @@ export default function PhotoStep({ project, setProject }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-      <section {...getRootProps({ className: 'relative rounded-lg outline-offset-4' })} aria-label="House photo">
+      <section {...getRootProps({ className: 'relative rounded-2xl outline-offset-4' })} aria-label="House photo">
         <input {...getInputProps({ 'aria-label': 'Choose a house photo' })} />
         {shown ? (
-          <div className="overflow-hidden rounded-lg bg-[#26312f]">
+          <div className="overflow-hidden rounded-xl bg-[#222222]">
             <img src={shown} alt="Your house" className="mx-auto max-h-[70vh] w-auto" />
           </div>
         ) : (
-          <div className={`flex min-h-[420px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 text-center ${isDragActive ? 'border-brand bg-brand-soft' : 'border-[#9fb0ac] bg-white hover:border-brand'}`}>
+          <div className={`flex min-h-[480px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 text-center ${isDragActive ? 'border-brand bg-brand-soft' : 'border-edge bg-white hover:border-brand'}`}>
             <ImageUp size={44} strokeWidth={1.5} className="text-brand" aria-hidden />
-            <p className="mt-4 text-xl font-semibold">Drop a photo of your house here</p>
+            <p className="mt-4 text-3xl font-semibold tracking-tight">Drop a photo of your house here</p>
             <p className="mt-1 text-muted">JPG or PNG, up to {maxMb} MB, at least {minW} x {minH} pixels</p>
-            <span className="mt-5 inline-flex h-11 items-center rounded-md bg-brand px-5 font-semibold text-white">Choose photo</span>
+            <span className="mt-5 inline-flex h-12 items-center rounded-lg bg-brand px-6 font-semibold text-white">Choose photo</span>
           </div>
         )}
         {isDragActive && shown && <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-brand/85 text-xl font-semibold text-white">Drop to replace the photo</div>}

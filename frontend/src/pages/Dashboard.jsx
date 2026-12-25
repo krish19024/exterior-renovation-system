@@ -1,4 +1,4 @@
-import { FolderOpen, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
@@ -18,26 +18,23 @@ const INSTRUCTIONS = [
 
 function ProjectCard({ project, onDelete }) {
   const step = STEPS.find((s) => s.key === project.status)
+  const to = `/projects/${project.id}/${project.status}`
   return (
-    <article className="panel group overflow-hidden">
-      <Link to={`/projects/${project.id}/${project.status}`} className="block" aria-label={`Open ${project.name}`}>
+    <article className="group min-w-0">
+      <Link to={to} className="block overflow-hidden rounded-2xl bg-canvas" aria-label={`Open ${project.name}`}>
         {project.cover_url
-          ? <img src={project.cover_url} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
-          : <div className="flex aspect-[3/2] items-center justify-center bg-brand-soft text-brand">No photo yet</div>}
+          ? <img src={project.cover_url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          : <div className="flex aspect-[4/3] items-center justify-center text-muted">No photo yet</div>}
       </Link>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 truncate text-base">{project.name}</h3>
-          <Badge tone={project.status === 'report' ? 'good' : 'plain'}>{project.status === 'report' ? 'Estimate ready' : `Next: ${step.label}`}</Badge>
-        </div>
-        <p className="mt-1 text-sm text-muted">Created {date(project.created_at)}</p>
-        <p className="mt-2 font-semibold tabular-nums">{project.grand_total ? inr(project.grand_total) : <span className="font-normal text-muted">No estimate yet</span>}</p>
-        <div className="mt-3 flex items-center justify-between">
-          <Link to={`/projects/${project.id}/${project.status}`} className="inline-flex h-9 items-center gap-2 rounded-md border border-[#aeb9b6] px-3 text-sm font-semibold hover:border-brand hover:bg-brand-soft">
-            <FolderOpen size={16} aria-hidden /> Open and edit
-          </Link>
-          <IconButton icon={Trash2} label={`Delete ${project.name}`} onClick={onDelete} className="text-muted" />
-        </div>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <h3 className="min-w-0 truncate text-xl">{project.name}</h3>
+        <p className="shrink-0 text-xl font-semibold tabular-nums">{project.grand_total ? inr(project.grand_total) : ''}</p>
+      </div>
+      <div className="mt-1.5 flex items-center gap-3 text-sm text-muted">
+        <Badge tone={project.status === 'report' ? 'good' : 'plain'}>{project.status === 'report' ? 'Estimate ready' : `Next: ${step.label}`}</Badge>
+        <span className="mr-auto whitespace-nowrap"><span className="max-sm:hidden">Created </span>{date(project.created_at)}</span>
+        <Link to={to} className="link whitespace-nowrap text-ink">Open and edit</Link>
+        <IconButton icon={Trash2} label={`Delete ${project.name}`} onClick={onDelete} className="-mr-2" />
       </div>
     </article>
   )
@@ -63,20 +60,20 @@ export default function Dashboard() {
   }
 
   const list = (
-    <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl">Your projects</h2>
+    <section className="wrap py-20">
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-4xl sm:text-5xl">Your projects</h2>
         {projects?.length > 0 && <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>New project</Button>}
       </div>
       {error ? <Notice kind="bad">{error}</Notice> : !projects ? <Loading>Loading projects</Loading> : projects.length === 0 ? (
-        <div className="panel px-6 py-10 text-center text-muted">Saved projects appear here. Start with one photo of your house.</div>
+        <div className="panel px-6 py-20 text-center text-lg text-muted">Saved projects appear here. Start with one photo of your house.</div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-x-5 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((p) => <ProjectCard key={p.id} project={p} onDelete={() => setRemoving(p)} />)}
         </div>
       )}
       {user.guest && projects?.length > 0 && (
-        <Notice className="mt-6" action={<Button size="sm" variant="ghost" className="-my-1.5" onClick={() => openAuth('register')}>Create an account</Button>}>
+        <Notice className="mt-12" action={<Button size="sm" variant="ghost" className="-my-1.5" onClick={() => openAuth('register')}>Create an account</Button>}>
           These projects are saved for this browser only. An account lets you open them anywhere.
         </Notice>
       )}
@@ -85,36 +82,38 @@ export default function Dashboard() {
 
   return (
     <main>
-      <section className="bg-brand text-white">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[5fr_7fr] lg:gap-14 lg:py-14">
-          <div>
-            <h1 className="text-4xl sm:text-5xl">See your house renovated before the work begins</h1>
-            <p className="mt-5 max-w-[46ch] text-lg text-[#d5e6e2]">Try materials on a photo of your own house. Then see how much you need and what it could cost.</p>
-            <button type="button" onClick={() => setCreating(true)} className="mt-7 inline-flex h-13 items-center gap-2 rounded-md bg-sun px-6 text-lg font-bold text-ink hover:bg-[#ffc44f] focus-visible:outline-white">
-              <Plus size={20} aria-hidden /> Create new project
-            </button>
-          </div>
-          <figure>
-            <BeforeAfter before="/demo-before.jpg?v=2" after="/demo-after.jpg?v=2" ratio="4 / 3" start={42} alt="sample house in Gujarat" />
-            <figcaption className="mt-2 text-sm text-[#b9d3cd]">
-              Made with this app. Photo:{' '}
-              <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dharusan,_Gujarat_384285,_India_-_panoramio.jpg">amrut joshi</a>,{' '}
-              <a className="underline" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited.
-            </figcaption>
-          </figure>
+      <section className="bg-canvas pb-2.5">
+        <div className="wrap flex flex-col items-center pt-8 pb-10 text-center sm:pt-10">
+          <p className="flex items-center gap-3 text-sm">Exterior renovation <span className="rounded-md border border-edge px-2 py-0.5 font-medium">One photo</span> No account needed</p>
+          <h1 className="display rise mt-6 max-w-[14ch]">See it before you build it</h1>
+          <p className="rise mt-6 max-w-[50ch] text-lg text-balance text-muted [animation-delay:90ms]">Try new materials on a photo of your own house. Then see how much you need and what it could cost.</p>
+          <button type="button" onClick={() => setCreating(true)} className="rise mt-7 inline-flex h-13 items-center gap-2 rounded-lg bg-ink px-6 text-base font-semibold text-white transition-colors [animation-delay:160ms] hover:bg-black">
+            <Plus size={20} aria-hidden /> Create new project
+          </button>
         </div>
+        <figure className="px-2.5">
+          <BeforeAfter before="/demo-before.jpg?v=3" after="/demo-after.jpg?v=3" className="aspect-[4/3] md:aspect-[16/9]" start={42} grip="34%" alt="sample house in Gujarat" />
+          <figcaption className="px-1 pt-2 text-right text-xs text-muted">
+            Made with this app. Photo:{' '}
+            <a className="underline" href="https://commons.wikimedia.org/wiki/File:Dharusan,_Gujarat_384285,_India_-_panoramio.jpg">amrut joshi</a>,{' '}
+            <a className="underline" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited.
+          </figcaption>
+        </figure>
       </section>
       {projects?.length > 0 && list}
-      <section className={projects?.length > 0 ? 'border-t border-line' : ''}>
-        <ol className="mx-auto grid max-w-[1400px] gap-x-8 gap-y-6 px-4 pt-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-          {INSTRUCTIONS.map(([title, text], i) => (
-            <li key={title} className="flex gap-3">
-              <span className="text-3xl leading-none font-bold text-brand tabular-nums">{i + 1}</span>
-              <div><h2 className="text-lg">{title}</h2><p className="mt-1 text-muted">{text}</p></div>
-            </li>
-          ))}
-        </ol>
-        <p className="mx-auto max-w-[1400px] px-4 pt-6 pb-12 text-sm text-muted sm:px-6">Previews and costs are approximate and for planning only. They are not a contractor quotation.</p>
+      <section className="bg-ink text-white">
+        <div className="wrap py-20">
+          <h2 className="max-w-[16ch] text-4xl sm:text-6xl">From a photo to a cost</h2>
+          <ol className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {INSTRUCTIONS.map(([title, text], i) => (
+              <li key={title} className="border-t border-white/30 pt-4">
+                <span className="text-sm text-white/70 tabular-nums">{i + 1}</span>
+                <h3 className="mt-6 text-2xl">{title}</h3><p className="mt-2 text-white/75">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-14 text-sm text-white/70">Previews and costs are approximate and for planning only. They are not a contractor quotation.</p>
+        </div>
       </section>
       {!projects?.length && list}
 

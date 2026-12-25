@@ -70,18 +70,18 @@ export default function CataloguePage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-3xl">Materials</h1><p className="mt-2 max-w-[65ch] text-muted">Compare price, lifespan and care. These are sample rates for planning, not market quotes. Add your own material to use a local price.</p></div>
+    <main className="wrap pt-10 pb-20 sm:pt-14">
+      <div className="flex flex-col items-center gap-6 text-center">
+        <div><h1 className="display rise">Materials</h1><p className="mx-auto mt-6 max-w-[56ch] text-lg text-balance text-muted">Compare price, lifespan and care. These are sample rates for planning, not market quotes. Add your own material to use a local price.</p></div>
         <Button variant="primary" icon={Plus} onClick={() => setForm({})}>Add your own</Button>
       </div>
-      <div role="group" aria-label="Filter by category" className="my-6 flex flex-wrap gap-1.5">
-        {['All', ...Object.keys(CATEGORIES)].map((c) => <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={`h-9 rounded-full border px-4 text-sm font-medium ${c === category ? 'border-brand bg-brand text-white' : 'border-[#aeb9b6] bg-white hover:border-brand'}`}>{c}</button>)}
+      <div role="group" aria-label="Filter by category" className="mt-14 mb-6 flex flex-wrap justify-center gap-1.5">
+        {['All', ...Object.keys(CATEGORIES)].map((c) => <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={`h-9 rounded-lg border px-4 text-sm font-medium ${c === category ? 'border-brand bg-brand text-white' : 'border-edge bg-white hover:border-brand'}`}>{c}</button>)}
       </div>
       {error ? <Notice kind="bad">{error}</Notice> : !items ? <Loading /> : (
-        <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {items.filter((m) => category === 'All' || m.category === category).map((m) => (
-            <MaterialCard key={m.id} material={m} actions={m.custom && <span className="flex"><IconButton icon={Pencil} label={`Edit ${m.name}`} onClick={() => setForm({ material: m })} /><IconButton icon={Trash2} label={`Delete ${m.name}`} onClick={() => setRemoving(m)} /></span>} />
+            <MaterialCard key={m.id} large material={m} actions={m.custom && <span className="flex"><IconButton icon={Pencil} label={`Edit ${m.name}`} onClick={() => setForm({ material: m })} /><IconButton icon={Trash2} label={`Delete ${m.name}`} onClick={() => setRemoving(m)} /></span>} />
           ))}
         </div>
       )}

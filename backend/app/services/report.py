@@ -57,8 +57,8 @@ for _name in _SCRIPTS:
 
 _building = threading.Lock()  # shaping adds letters to the shared fonts, so build one report at a time
 
-INK, MUTED, LINE = colors.HexColor("#16211f"), colors.HexColor("#5b6865"), colors.HexColor("#d5dcda")
-BRAND, SOFT, SUN = colors.HexColor("#0e5a50"), colors.HexColor("#eef3f1"), colors.HexColor("#f2b233")
+INK, MUTED, LINE = colors.HexColor("#222222"), colors.HexColor("#5e5e5e"), colors.HexColor("#dedede")
+BRAND, SOFT, SUN = colors.HexColor("#222222"), colors.HexColor("#f2f2f2"), colors.HexColor("#fff083")
 WIDTH = A4[0] - 36 * mm
 
 
@@ -134,7 +134,7 @@ def _cell(value, style, bold: bool) -> Paragraph:
     text = _text(str(value), bold)
     if isinstance(value, Lines):
         first, _, rest = text.partition("\n")
-        text = f'{first}<br/><font size="7" color="#5b6865">{rest}</font>'
+        text = f'{first}<br/><font size="7" color="#5e5e5e">{rest}</font>'
     return Paragraph(f"<b>{text}</b>" if bold else text, style)
 
 

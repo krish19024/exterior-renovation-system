@@ -212,15 +212,15 @@ export default function EstimateStep({ project, act, setProject }) {
   const { measurements: m } = estimate
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <DesignTabs project={project} act={act} />
-        <p className="sm:text-right" aria-live="polite"><span className="block text-sm text-muted">Estimated total</span><span className="text-3xl font-bold tabular-nums">{inr(estimate.grand_total)}</span></p>
+        <p className="sm:text-right" aria-live="polite"><span className="block text-sm text-muted">Estimated total</span><span className="text-5xl leading-none font-semibold tracking-tight tabular-nums">{inr(estimate.grand_total)}</span></p>
       </div>
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-xl">Photo scale</h2><p className="mt-0.5 flex flex-wrap items-center gap-2 text-muted"><Badge tone={METHOD_TONE[m.scale.method]}>{m.scale.method_label}</Badge> {m.scale.note}</p></div>
+          <div><h2 className="text-2xl sm:text-3xl">Photo scale</h2><p className="mt-2 flex flex-wrap items-center gap-2 text-muted"><Badge tone={METHOD_TONE[m.scale.method]}>{m.scale.method_label}</Badge> {m.scale.note}</p></div>
           {!scaling && (
             <span className="flex gap-2">
               {project.calibration && <Button variant="ghost" onClick={() => change(() => api.saveMeasurements(project.id, { clear_calibration: true }))}>Remove scale</Button>}
@@ -234,8 +234,8 @@ export default function EstimateStep({ project, act, setProject }) {
       </section>
 
       <section>
-        <h2 className="text-xl">Areas</h2>
-        <p className="mt-0.5 mb-3 text-muted">Type over any size you know. One side alone keeps the shape you marked, both sides make a full rectangle. Openings and overlaps are taken out, so nothing is counted twice.</p>
+        <h2 className="text-2xl sm:text-3xl">Areas</h2>
+        <p className="mt-2 mb-4 max-w-[80ch] text-muted">Type over any size you know. One side alone keeps the shape you marked, both sides make a full rectangle. Openings and overlaps are taken out, so nothing is counted twice.</p>
         <Measurements rows={m.regions} onSave={(regions) => change(() => api.saveMeasurements(project.id, { regions }))} />
         <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {[['Walls', m.summary.wall_area, 'sq ft'], ['Balconies', m.summary.balcony_area, 'sq ft'], ['Pillars', m.summary.pillar_area, 'sq ft'], ['Cladding, tiles and panels', estimate.cladding_area, 'sq ft'], ['Railings', m.summary.railing_length, 'running ft']].map(([k, v, u]) => <div key={k}><dt className="text-muted">{k}</dt><dd className="font-semibold tabular-nums">{num(v)} {u}</dd></div>)}
@@ -243,15 +243,15 @@ export default function EstimateStep({ project, act, setProject }) {
       </section>
 
       <section>
-        <h2 className="text-xl">Quantities and costs</h2>
-        <p className="mt-0.5 mb-3 text-muted">Sample rates, not market quotes. Replace them with your contractor's rates and the total updates.</p>
+        <h2 className="text-2xl sm:text-3xl">Quantities and costs</h2>
+        <p className="mt-2 mb-4 max-w-[80ch] text-muted">Sample rates, not market quotes. Replace them with your contractor's rates and the total updates.</p>
         {estimate.lines.length ? <CostTable lines={estimate.lines} assignments={design.assignments} onChange={(id, body) => change(() => api.updateAssignment(project.id, id, body))} /> : <Notice kind="warn">This design has no materials yet. Go back to Materials to choose some.</Notice>}
         {estimate.regions_without_material.length > 0 && <Notice className="mt-3">Not included, no material chosen: {estimate.regions_without_material.join(', ')}.</Notice>}
       </section>
 
       {estimate.warnings.length > 0 && <div className="space-y-2">{estimate.warnings.map((w) => <Notice key={w} kind="warn">{w}</Notice>)}</div>}
 
-      {estimate.lines.length > 0 && <section className="max-w-3xl"><h2 className="mb-3 text-xl">Totals by category</h2><div className="panel relative overflow-x-auto"><CategoryTotals estimate={estimate} /></div><p className="mt-2 text-sm text-muted">Scaffolding, wall repair, demolition, transport and taxes are not included.</p></section>}
+      {estimate.lines.length > 0 && <section className="max-w-3xl"><h2 className="mb-4 text-2xl sm:text-3xl">Totals by category</h2><div className="panel relative overflow-x-auto"><CategoryTotals estimate={estimate} /></div><p className="mt-2 text-sm text-muted">Scaffolding, wall repair, demolition, transport and taxes are not included.</p></section>}
     </div>
   )
 }

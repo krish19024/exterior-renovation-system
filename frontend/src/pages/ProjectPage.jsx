@@ -101,34 +101,34 @@ export default function ProjectPage() {
 
   return (
     <>
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
+      <div>
+        <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3 pt-4 pb-2">
           <div className="flex max-w-full min-w-0 items-center gap-1">
-            <h1 className="min-w-0 truncate text-lg">{project.name}</h1>
+            <h1 className="min-w-0 truncate text-3xl sm:text-4xl">{project.name}</h1>
             <IconButton icon={Pencil} label="Edit project name, floors and notes" onClick={() => setEditing(true)} className="text-muted" />
           </div>
-          <nav ref={nav} aria-label="Project steps" className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 lg:ml-auto">
+          <nav ref={nav} aria-label="Project steps" className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-canvas p-1.5 lg:ml-auto">
             {STEPS.map((s, i) => {
               const open = reachable(project, i)
               const here = i === index
               const done = i < index || (open && i < STEPS.findIndex((x) => x.key === project.status))
               const body = (
                 <>
-                  <span className={`flex size-6 items-center justify-center rounded-full text-xs font-bold ${here ? 'bg-sun text-ink' : done ? 'bg-brand text-white' : 'border border-[#aeb9b6]'}`}>
+                  <span className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${here ? 'bg-sun text-ink' : done ? 'bg-ink text-white' : 'border border-edge'}`}>
                     {done && !here ? <Check size={14} aria-label="Done" /> : i + 1}
                   </span>
                   {s.label}
                 </>
               )
-              const look = `flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap ${here ? 'bg-brand-soft text-brand-dark' : ''}`
+              const look = `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap ${here ? 'bg-ink text-white' : open ? 'hover:bg-white' : ''}`
               return open
-                ? <Link key={s.key} to={`/projects/${id}/${s.key}`} aria-current={here ? 'step' : undefined} className={`${look} hover:bg-brand-soft`}>{body}</Link>
-                : <span key={s.key} aria-disabled className={`${look} text-[#7d8a87]`}>{body}</span>
+                ? <Link key={s.key} to={`/projects/${id}/${s.key}`} aria-current={here ? 'step' : undefined} className={look}>{body}</Link>
+                : <span key={s.key} aria-disabled className={`${look} text-[#666666]`}>{body}</span>
             })}
           </nav>
         </div>
       </div>
-      <main className="mx-auto max-w-[1400px] px-4 pt-6 pb-28 sm:px-6">
+      <main className="wrap pt-4 pb-32">
         <Screen key={`${id}-${step}-${project.storeys}`} project={project} act={act} setProject={setProject} />
       </main>
       {editing && (
@@ -141,14 +141,14 @@ export default function ProjectPage() {
           }}
         />
       )}
-      <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {index > 0 ? <Button onClick={() => navigate(`/projects/${id}/${STEPS[index - 1].key}`)}>Back</Button> : <span />}
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="truncate text-sm text-muted max-sm:hidden">{why ?? 'Changes are saved automatically'}</span>
+      <footer className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-5">
+        <div className={`dock pointer-events-auto flex items-center justify-between gap-1.5 rounded-2xl bg-ink/92 p-1.5 shadow-xl backdrop-blur ${index > 0 ? 'max-sm:w-full' : 'max-sm:ml-auto'}`}>
+          {index > 0 ? <Button variant="dock" onClick={() => navigate(`/projects/${id}/${STEPS[index - 1].key}`)}>Back</Button> : <span />}
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate px-5 text-sm text-white/80 max-sm:hidden">{why ?? 'Changes are saved automatically'}</span>
             {next
-              ? <Button variant="primary" disabled={Boolean(why)} busy={moving} onClick={go}>{step === 'regions' ? 'Confirm sections' : `Continue to ${next.label.toLowerCase()}`}</Button>
-              : <Button onClick={() => navigate('/')}>All projects</Button>}
+              ? <Button variant="light" disabled={Boolean(why)} busy={moving} onClick={go}>{step === 'regions' ? 'Confirm sections' : `Continue to ${next.label.toLowerCase()}`}</Button>
+              : <Button variant="light" onClick={() => navigate('/')}>All projects</Button>}
           </div>
         </div>
       </footer>

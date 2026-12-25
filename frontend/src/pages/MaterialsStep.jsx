@@ -74,9 +74,9 @@ export default function MaterialsStep({ project, act }) {
               const a = given[r.id]
               const on = selected.includes(r.id)
               return (
-                <li key={r.id} className={`flex items-center rounded-lg border bg-white ${on ? 'border-brand ring-1 ring-brand' : 'border-line'}`}>
+                <li key={r.id} className={`flex items-center rounded-xl border bg-white ${on ? 'border-brand ring-1 ring-brand' : 'border-line'}`}>
                   <button type="button" aria-pressed={on} onClick={(e) => select(r.id, e.shiftKey || e.ctrlKey)} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left">
-                    <span className="size-8 shrink-0 rounded border border-ink/20" style={{ background: a?.color ?? 'repeating-linear-gradient(45deg,#fff 0 4px,#dfe5e3 4px 8px)' }} />
+                    <span className="size-9 shrink-0 rounded-lg border border-ink/20" style={{ background: a?.color ?? 'repeating-linear-gradient(45deg,#fff 0 4px,#e2e2e2 4px 8px)' }} />
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{r.name}</span>
                       <span className="block truncate text-sm text-muted">{a?.material_name ?? 'No material yet'}</span>
@@ -90,7 +90,7 @@ export default function MaterialsStep({ project, act }) {
         </section>
 
         <section aria-label="Material catalogue" className="min-w-0">
-          <h2 className="text-xl">{chosen.length > 1 ? `Material for ${chosen.length} sections` : chosen.length ? `Material for ${chosen[0].name.toLowerCase()}` : 'Choose a section first'}</h2>
+          <h2 className="text-2xl">{chosen.length > 1 ? `Material for ${chosen.length} sections` : chosen.length ? `Material for ${chosen[0].name.toLowerCase()}` : 'Choose a section first'}</h2>
           {similar.length > 1 && similar.some((r) => !selected.includes(r.id)) && (
             <Button size="sm" variant="ghost" className="mt-1 -ml-3" onClick={() => setSelected(similar.map((r) => r.id))}>Select all {similar.length} of type {REGION_STYLE[type].label.toLowerCase()}</Button>
           )}
@@ -99,9 +99,9 @@ export default function MaterialsStep({ project, act }) {
               <p className="mb-2 text-sm font-medium">Colour of {current.material_name.toLowerCase()}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {currentMaterial.palette.map((c) => (
-                  <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={c === current.color} onClick={() => apply(current.material_id, c)} className={`size-9 rounded-md border border-ink/25 ${c === current.color ? 'ring-2 ring-brand ring-offset-2' : ''}`} style={{ background: c }} />
+                  <button key={c} type="button" aria-label={`Colour ${c}`} aria-pressed={c === current.color} onClick={() => apply(current.material_id, c)} className={`size-9 rounded-lg border border-ink/25 ${c === current.color ? 'ring-2 ring-brand ring-offset-2' : ''}`} style={{ background: c }} />
                 ))}
-                <label className="flex h-9 items-center gap-2 rounded-md border border-[#aeb9b6] px-2 text-sm font-medium">
+                <label className="flex h-9 items-center gap-2 rounded-lg border border-edge px-2 text-sm font-medium">
                   Custom
                   <ColorPicker key={current.color} value={current.color} onPick={(c) => apply(current.material_id, c)} />
                 </label>
@@ -109,7 +109,7 @@ export default function MaterialsStep({ project, act }) {
             </div>
           )}
           <div role="group" aria-label="Filter by category" className="my-3 flex flex-wrap gap-1.5">
-            {categories.map((c) => <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={`h-8 rounded-full border px-3 text-sm font-medium ${c === category ? 'border-brand bg-brand text-white' : 'border-[#aeb9b6] bg-white hover:border-brand'}`}>{c}</button>)}
+            {categories.map((c) => <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={`h-8 rounded-lg border px-3 text-sm font-medium ${c === category ? 'border-brand bg-brand text-white' : 'border-edge bg-white hover:border-brand'}`}>{c}</button>)}
           </div>
           <div className="grid gap-3 lg:max-h-[72vh] lg:overflow-y-auto lg:p-0.5 lg:pr-2">
             {list.map((m) => <MaterialCard key={m.id} material={m} recommended={suits(m)} selected={chosen.length > 0 && chosen.every((r) => given[r.id]?.material_id === m.id)} onSelect={chosen.length ? () => apply(m.id) : undefined} />)}
