@@ -25,6 +25,7 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Report:** PDF totals match the app.
 - **Privacy:** one user cannot open another user's project or images.
 - **Screen position:** changing a rate keeps the page where it is.
+- **Production setup:** a clean copy, built with the steps of the Dockerfile and run with secure cookies, passes the same browser workflow. This was done on Windows. The *Container* workflow on GitHub repeats it in a real Linux container on every push.
 - **AI models:** the real models run on sample photos, including one with no building.
 
 ## Checked with one-off browser scripts

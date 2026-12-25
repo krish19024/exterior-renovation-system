@@ -110,7 +110,7 @@ Changes are saved automatically. Guest projects stay in the same browser. Create
 
 **Settings:** copy `backend/.env.example` to `backend/.env`. All settings are optional. `.env` is ignored by Git.
 
-**Putting it online:** build the frontend, run the backend behind HTTPS, set `COOKIE_SECURE=true`, and keep `backend/uploads`, `backend/generated` and the database on a persistent disk. No public deployment is included.
+**Putting it online:** use the included `Dockerfile`. Steps for Hugging Face Spaces and other hosts are in [DEPLOYMENT.md](documentation/DEPLOYMENT.md).
 
 ## 7. API documentation
 
@@ -159,6 +159,7 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 | `frontend/` | React app and browser test |
 | `backend/` | API, calculations, rendering, AI, tests |
 | `sample_data/` | Four sample photos and one finished example: two redesigns, estimate, PDF |
+| `deploy/` | Files for a Hugging Face Space |
 | `documentation/` | Diagrams, method, limitations, API, testing, [demo script](documentation/DEMO_SCRIPT.md), screenshots |
 
 Tests and results: [TESTING.md](documentation/TESTING.md).

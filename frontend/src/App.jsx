@@ -57,7 +57,24 @@ function Header({ user, onAuth, onSignOut }) {
   )
 }
 
+// Browsers block the session cookie when another site shows this app in a frame, as Hugging Face does
+const framed = window.self !== window.top
+
+function OpenInTab() {
+  return (
+    <main className="mx-auto max-w-lg px-4 py-24 text-center">
+      <h1 className="text-2xl">Facade Planner</h1>
+      <p className="mt-3">Open the app in its own tab, so it can save your projects.</p>
+      <a href={window.location.href} target="_blank" rel="noopener" className="mt-5 inline-block rounded-lg bg-brand px-5 py-3 font-semibold text-white">Open Facade Planner</a>
+    </main>
+  )
+}
+
 export default function App() {
+  return framed ? <OpenInTab /> : <Planner />
+}
+
+function Planner() {
   const [user, setUser] = useState(null)
   const [caps, setCaps] = useState(null)
   const [error, setError] = useState(null)
