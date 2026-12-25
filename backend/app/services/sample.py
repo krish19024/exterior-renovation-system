@@ -20,7 +20,7 @@ def fill(db: Session, project: Project) -> None:
     """Turn a new, empty project into the sample house. The pictures are already rendered, so it opens at once."""
     d = data()
     info = images.validate_and_store((FOLDER / "house.jpg").read_bytes(), project.id)
-    project.original_path, project.working_path = info["original_path"], info["working_path"]
+    project.working_path = info["working_path"]
     project.image_width, project.image_height = info["width"], info["height"]
     project.image_quality = {**info["quality"], "warnings": []}
     project.calibration, project.storeys = d["calibration"], d["storeys"]

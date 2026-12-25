@@ -3,7 +3,7 @@
 from collections import OrderedDict
 from dataclasses import asdict, dataclass
 
-from app.services.quantity import calculate_quantity
+from app.services.quantity import QuantityError, calculate_quantity
 
 
 @dataclass(frozen=True)
@@ -36,7 +36,7 @@ def calculate_costs(items: list[CostInput]) -> dict:
     categories: OrderedDict[str, dict] = OrderedDict()
     for item in items:
         if item.material_rate < 0 or item.labour_rate < 0:
-            raise ValueError("Rates cannot be negative.")
+            raise QuantityError("Rates cannot be negative.")
         q = calculate_quantity(
             item.calc_type,
             item.measure,

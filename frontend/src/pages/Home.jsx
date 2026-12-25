@@ -29,7 +29,7 @@ function Ask() {
     setOpening(true)
     try {
       const house = await api.openSample()
-      await openProject(`${house.id}/design${message ? `?ask=${encodeURIComponent(message)}` : ''}`)
+      await openProject(`${house.id}/design`, message && { ask: message })
     } catch (e) {
       toast.bad(e)
       setOpening(false)

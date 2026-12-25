@@ -106,7 +106,7 @@ export default function ProjectPage() {
 
   const go = (key) => navigate(`/projects/${id}/${key}`)
   const last = furthest(project)
-  if (!SCREENS[step]) return <Navigate replace to={`/projects/${id}/${STEP_OF[step] ?? STEP_OF[project.status]}${window.location.search}`} />
+  if (!SCREENS[step]) return <Navigate replace to={`/projects/${id}/${STEP_OF[step] ?? STEP_OF[project.status]}`} />
   const index = STEPS.findIndex((s) => s.key === (step === 'compare' ? 'design' : step))
   if (index > last) return <Navigate replace to={`/projects/${id}/${STEPS[last].key}`} />
 

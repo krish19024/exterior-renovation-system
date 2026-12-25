@@ -20,7 +20,7 @@ export default function SiteHeader({ className = '' }) {
         <NavLink to="/how-it-works" className={link}>How it works</NavLink>
         {user.guest
           ? <Link to="/sign-in" state={{ from: pathname }} className={link({})}>Sign in</Link>
-          : <button type="button" onClick={signOut} title={`Signed in as ${user.email}`} className={link({})}>Sign out</button>}
+          : <><NavLink to="/account" className={link}>Account</NavLink><button type="button" onClick={signOut} className={link({})}>Sign out</button></>}
       </nav>
     </header>
   )

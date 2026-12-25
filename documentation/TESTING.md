@@ -4,15 +4,15 @@
 
 All automated checks pass. The complete workflow, from a new project to the downloaded PDF, runs without browser errors. No known defects are open. What was not tested is listed at the end.
 
-Results from 25 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
+Results from 26 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 143 passed in about 50 s |
-| Python lint | `.venv\Scripts\ruff check app tests` | No issues |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 194 passed in about 90 s |
+| Python lint | `.venv\Scripts\ruff check app tests tools` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |
-| Full workflow in a browser | `npm run e2e`, with the app running | 17 of 17 steps, no browser errors |
+| Full workflow in a browser | `npm run e2e`, with the app running | 18 of 18 steps, no browser errors |
 
 Install the test tools first: `.venv\Scripts\python -m pip install -r requirements-dev.txt`.
 
@@ -24,6 +24,9 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Preview:** pixels outside the chosen sections stay identical. An AI reply cannot change the rest of the house.
 - **Report:** PDF totals match the app.
 - **Privacy:** one user cannot open another user's project or images.
+- **Accounts:** new password, signing out other devices, deleting an account with its files, and expiry of unused guests.
+- **Limits:** sign-in attempts, request size, uploads, AI queue, projects and materials.
+- **Changes at the same moment:** sections, designs and accounts keep unique numbers and emails, and limits still hold.
 - **Screen position:** changing a rate keeps the page where it is.
 - **Production setup:** a clean copy, built with the steps of the Dockerfile and run with secure cookies, passes the same browser workflow. This was done on Windows. The *Container* workflow on GitHub repeats it in a real Linux container on every push.
 - **AI models:** the real models run on sample photos, including one with no building.
@@ -42,7 +45,7 @@ New design, 25 December 2026: every screen at 1440 px and 390 px and the main on
 
 Earlier version of the app:
 
-Odd photo formats, invalid input, keyboard and touch use, undo, replacing photos, design versions, session loss, sign in and out, and 420 malformed API requests (none caused a server error). The AI version was run against a local fake provider.
+Odd photo formats, invalid input, keyboard and touch use, undo, replacing photos, design versions, session loss, sign in and out, and about 1,600 malformed API requests, repeated on 26 December 2026 (no crash; without an image service, a request for an AI picture gets the intended 502). The AI version was run against a local fake provider.
 
 Each screen at 1440 px and 390 px wide, all four drawing tools, both scale methods, custom materials, guest to account, a stranger opening a private link, and every page of the PDF.
 

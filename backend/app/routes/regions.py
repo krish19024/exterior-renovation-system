@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_db
 from app.models import Project, Region
-from app.routes.common import find_region, project_out, region_out, with_photo
+from app.routes.common import changing, find_region, project_out, region_out, with_photo
 from app.schemas.api import ClickSegment, RegionBatch, RegionUpdate
 from app.services import images, segmentation, workflow
 from app.services.ai_models import ModelUnavailable
+from app.services.limits import MINUTE, ai_turn, throttle
 from app.services.masks import REGION_TYPES
 from app.utils.geometry import InvalidPolygon, clean_polygon
 
@@ -63,16 +64,21 @@ def list_regions(project: Project = Depends(with_photo)):
 
 @router.post("", status_code=201, summary="Add one or more outlines")
 def add_regions(body: RegionBatch, project: Project = Depends(with_photo), db: Session = Depends(get_db)):
-    if len(project.regions) + len(body.regions) > MAX_REGIONS:
-        raise HTTPException(409, f"A project can hold {MAX_REGIONS} regions. Delete some first.")
     clean = [(r, _polygon(r.polygon, project)) for r in body.regions]
-    for r, polygon in clean:
-        _add(db, project, r.type, polygon, r.name, r.source, r.confidence)
-    db.commit()
+    with changing(db, project):
+        if len(project.regions) + len(body.regions) > MAX_REGIONS:
+            raise HTTPException(409, f"A project can hold {MAX_REGIONS} regions. Delete some first.")
+        for r, polygon in clean:
+            _add(db, project, r.type, polygon, r.name, r.source, r.confidence)
+        db.commit()
     return project_out(project)
 
 
-@router.post("/detect", summary="Suggest regions with the pretrained models")
+@router.post(
+    "/detect",
+    summary="Suggest regions with the pretrained models",
+    dependencies=[throttle("detect", 10, 10 * MINUTE), ai_turn],
+)
 def detect(project: Project = Depends(with_photo), db: Session = Depends(get_db)):
     """Replaces earlier unconfirmed AI suggestions. Regions the user drew, edited or confirmed are kept."""
     project_id, photo = project.id, project.working_path
@@ -86,26 +92,31 @@ def detect(project: Project = Depends(with_photo), db: Session = Depends(get_db)
     project = db.scalar(select(Project).filter_by(id=project_id))
     if project is None or project.working_path != photo:
         raise HTTPException(409, "The photo was changed during the search. Search again.")
-    for r in [r for r in project.regions if r.source == "ai" and not r.confirmed]:
-        images.remove(get_settings().generated_dir, r.mask_path)
-        project.regions.remove(r)
-    db.flush()
-    kept_wall = any(r.type == "main_wall" for r in project.regions)
-    added = 0
-    for item in found["regions"][: MAX_REGIONS - len(project.regions)]:
-        if item["type"] == "main_wall" and kept_wall:
-            continue
-        try:
-            polygon = clean_polygon(item["polygon"], project.image_width, project.image_height)
-        except InvalidPolygon:
-            continue
-        _add(db, project, item["type"], polygon, source="ai", confidence=item["confidence"])
-        added += 1
-    db.commit()
+    with changing(db, project):
+        for r in [r for r in project.regions if r.source == "ai" and not r.confirmed]:
+            images.remove(get_settings().generated_dir, r.mask_path)
+            project.regions.remove(r)
+        db.flush()
+        kept_wall = any(r.type == "main_wall" for r in project.regions)
+        added = 0
+        for item in found["regions"][: MAX_REGIONS - len(project.regions)]:
+            if item["type"] == "main_wall" and kept_wall:
+                continue
+            try:
+                polygon = clean_polygon(item["polygon"], project.image_width, project.image_height)
+            except InvalidPolygon:
+                continue
+            _add(db, project, item["type"], polygon, source="ai", confidence=item["confidence"])
+            added += 1
+        db.commit()
     return {**project_out(project), "detected": added, "notes": found["notes"]}
 
 
-@router.post("/segment-point", summary="Turn a click into an outline (not saved)")
+@router.post(
+    "/segment-point",
+    summary="Turn a click into an outline (not saved)",
+    dependencies=[throttle("click", 60, MINUTE), ai_turn],
+)
 def segment_point(body: ClickSegment, project: Project = Depends(with_photo)):
     for x, y in body.points:
         if not (0 <= x <= project.image_width and 0 <= y <= project.image_height):

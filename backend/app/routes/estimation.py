@@ -13,7 +13,8 @@ from app.schemas.api import AssignmentIn, AssignmentUpdate, CalcIn, EstimateIn, 
 from app.services import workflow
 from app.services.auth import current_user
 from app.services.cost import CostInput, calculate_costs
-from app.services.measurement import scale_from_calibration
+from app.services.limits import MINUTE, throttle
+from app.services.measurement import CalibrationError, scale_from_calibration
 from app.services.report import build_report
 
 router = APIRouter(prefix="/api/projects/{project_id}")
@@ -108,6 +109,8 @@ def save_measurements(body: MeasurementsIn, project: Project = Depends(with_phot
         project.calibration = None
     if body.calibration:
         cal = body.calibration.model_dump(exclude_none=True)
+        if any(not (0 <= x <= project.image_width and 0 <= y <= project.image_height) for x, y in cal["points"]):
+            raise CalibrationError("Mark the reference inside the photo.")
         scale_from_calibration(cal, project.image_width, project.image_height)  # raises if unusable
         project.calibration = cal
     if body.storeys:
@@ -147,7 +150,13 @@ def calculate(body: CalcIn, _: User = Depends(current_user)):
 # --- Report
 
 
-@router.get("/report", tags=["Report"], summary="Download the PDF report", response_class=FileResponse)
+@router.get(
+    "/report",
+    tags=["Report"],
+    summary="Download the PDF report",
+    response_class=FileResponse,
+    dependencies=[throttle("report", 10, MINUTE)],
+)
 def report(design_id: str | None = None, project: Project = Depends(with_photo), db: Session = Depends(get_db)):
     design = find_design(project, design_id)
     if not design.assignments:

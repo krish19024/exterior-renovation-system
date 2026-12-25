@@ -10,6 +10,7 @@ const loadProject = () => import('./pages/project/ProjectPage.jsx')
 const ProjectPage = lazy(loadProject)
 const Materials = lazy(() => import('./pages/Materials.jsx'))
 const HowItWorks = lazy(() => import('./pages/HowItWorks.jsx'))
+const Account = lazy(() => import('./pages/Account.jsx'))
 const SignIn = lazy(() => import('./pages/SignIn.jsx'))
 
 // One shared request, because React runs effects twice in development and two guests would be created
@@ -74,7 +75,7 @@ function Planner() {
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
 
   // The page is loaded before the list changes. Otherwise the first page turns into the list on the way there
-  const openProject = useCallback(async (path) => { await loadProject(); navigate(`/projects/${path}`); refresh().catch(() => {}) }, [navigate, refresh])
+  const openProject = useCallback(async (path, state) => { await loadProject(); navigate(`/projects/${path}`, { state }); refresh().catch(() => {}) }, [navigate, refresh])
   const signIn = useCallback(async (me) => { await refresh(); setUser(me) }, [refresh])
   const signOut = useCallback(async () => {
     await api.logout().catch(() => {})
@@ -102,6 +103,7 @@ function Planner() {
               <Route path="/materials" element={<Materials key={user.id} />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/sign-in" element={user.guest ? <SignIn /> : <Navigate replace to="/" />} />
+              <Route path="/account" element={user.guest ? <Navigate replace to="/sign-in" /> : <Account />} />
               <Route path="/projects/:id/:step?" element={<ProjectPage key={user.id} />} />
               <Route path="*" element={<main className="px-4 py-28 text-center"><h1 className="text-4xl">This page does not exist</h1><Link to="/" className="underlined mt-5 inline-block font-medium">Go to the first page</Link></main>} />
             </Routes>

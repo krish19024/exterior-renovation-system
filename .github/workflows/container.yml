@@ -12,7 +12,7 @@ jobs:
       matrix:
         context: [., deploy/huggingface]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
       - run: docker build -t facade ${{ matrix.context }}
       - run: docker run -d --name facade -p 7860:7860 --user 1000 facade
       - run: curl --retry 30 --retry-delay 2 --retry-all-errors -fsS http://localhost:7860/api/health

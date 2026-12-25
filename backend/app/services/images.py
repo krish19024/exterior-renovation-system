@@ -11,7 +11,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from app.config import get_settings
 
 # MPO is what many phones save as .jpg: a normal JPEG with extra pictures behind it. Only the first is used
-_FORMATS = {"JPEG": ".jpg", "MPO": ".jpg", "PNG": ".png"}
+# GIF, WebP, BMP and TIFF. HEIC from an iPhone has "ftyp" after its first four bytes
+_OTHER_PHOTOS = (b"GIF8", b"RIFF", b"BM", b"II*\0", b"MM\0*")
+_UNREADABLE = ("unreadable", "This file could not be opened as a photo.", "It may be damaged. Try another copy.")
 
 
 class ImageRejected(ValueError):
@@ -23,23 +25,24 @@ class ImageRejected(ValueError):
 def _open(data: bytes) -> Image.Image:
     s = get_settings()
     try:
-        img = Image.open(io.BytesIO(data))
-        fmt = img.format
+        # Pillow knows dozens of formats. Files from strangers should reach the code of these two only
+        img = Image.open(io.BytesIO(data), formats=("JPEG", "PNG"))
         # The size is read from the header, before the pixels are unpacked
-        if fmt in _FORMATS and img.width * img.height > s.max_megapixels * 1_000_000:
+        if img.width * img.height > s.max_megapixels * 1_000_000:
             raise ImageRejected(
                 "too_large", f"This photo is larger than {s.max_megapixels} megapixels.", "Export a smaller copy."
             )
-        if fmt in _FORMATS:
-            img.load()
+        img.load()
     except ImageRejected:
         raise
-    except (UnidentifiedImageError, OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
-        raise ImageRejected(
-            "unreadable", "This file could not be opened as a photo.", "It may be damaged. Try another copy."
-        ) from e
-    if fmt not in _FORMATS:
-        raise ImageRejected("bad_type", "Only JPG and PNG photos are supported.", "Save the photo as JPG and retry.")
+    except UnidentifiedImageError as e:
+        if data.startswith(_OTHER_PHOTOS) or data[4:8] == b"ftyp":
+            raise ImageRejected(
+                "bad_type", "Only JPG and PNG photos are supported.", "Save it as JPG and retry."
+            ) from e
+        raise ImageRejected(*_UNREADABLE) from e
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as e:
+        raise ImageRejected(*_UNREADABLE) from e
     return img
 
 
@@ -83,7 +86,6 @@ def validate_and_store(data: bytes, project_id: str) -> dict:
     if len(data) > s.max_upload_mb * 1024 * 1024:
         raise ImageRejected("too_large", f"This photo is larger than {s.max_upload_mb} MB.", "Use a smaller copy.")
     img = _open(data)
-    ext = _FORMATS[img.format]
     img = ImageOps.exif_transpose(img)
     if img.mode.startswith("I"):  # 16-bit greyscale; convert() would clip it to white
         img = Image.fromarray((np.asarray(img).astype(np.float32) / 257).clip(0, 255).astype(np.uint8))
@@ -102,14 +104,11 @@ def validate_and_store(data: bytes, project_id: str) -> dict:
     working.thumbnail((s.working_max_side, s.working_max_side), Image.Resampling.LANCZOS)
     quality = assess_quality(np.asarray(working), size)
 
-    stem = f"{project_id}_{uuid.uuid4().hex[:8]}"
+    copy = f"{project_id}_{uuid.uuid4().hex[:8]}_working.jpg"
     s.uploads_dir.mkdir(parents=True, exist_ok=True)
-    original, copy = f"{stem}_original{ext}", f"{stem}_working.jpg"
-    (s.uploads_dir / original).write_bytes(data)
-    # Saving from pixels drops EXIF, including any GPS position of the house
+    # Only this copy is kept. Saving from pixels drops EXIF, including any GPS position of the house
     working.save(s.uploads_dir / copy, quality=93)
     return {
-        "original_path": original,
         "working_path": copy,
         "width": working.width,
         "height": working.height,

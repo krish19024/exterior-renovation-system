@@ -3,13 +3,15 @@ from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from PIL import Image
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Material, User
+from app.routes.common import one_at_a_time
 from app.schemas.api import MaterialIn
 from app.services.auth import current_user
+from app.services.limits import MAX_MATERIALS
 from app.services.textures import swatch
 
 router = APIRouter(prefix="/api/materials", tags=["Materials"])
@@ -84,10 +86,13 @@ def _fill(m: Material, body: MaterialIn) -> None:
 
 @router.post("", status_code=201, summary="Add your own material")
 def create_material(body: MaterialIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    m = Material(owner_id=user.id)
-    _fill(m, body)
-    db.add(m)
-    db.commit()
+    with one_at_a_time(user.id):
+        if db.scalar(select(func.count()).select_from(Material).filter_by(owner_id=user.id)) >= MAX_MATERIALS:
+            raise HTTPException(409, f"You can keep {MAX_MATERIALS} materials of your own. Delete one first.")
+        m = Material(owner_id=user.id)
+        _fill(m, body)
+        db.add(m)
+        db.commit()
     return material_out(m)
 
 

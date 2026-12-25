@@ -44,6 +44,7 @@
 
 - Built for a prototype: SQLite, local files and rendering inside the request. Many users at once would need PostgreSQL, object storage and a job queue.
 - The PDF prints English, Hindi, Marathi and Gujarati names and notes. Letters of other scripts, such as Tamil or Bengali, and emoji are left out.
-- There is no password reset, email verification or login rate limit.
+- There is no password reset by email and no email verification, because the app has no email service. Registering shows whether an email already has an account; the number of attempts is limited.
+- Limits and queues are kept in memory, so the server must run as one process.
 - Guest projects belong to one browser. Clearing its cookies loses access unless an account was created.
 - The building model is licensed for research and evaluation only. See [AI_MODELS.md](AI_MODELS.md) before any commercial use.

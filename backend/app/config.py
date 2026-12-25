@@ -20,6 +20,9 @@ class Settings(BaseSettings):
 
     cookie_secure: bool = False
     session_days: int = 30
+    # Delete guests, their projects and photos when nobody came back for this many days. 0 keeps everything
+    guest_days: int = 0
+    api_docs: bool = True  # /docs, /redoc and /openapi.json
 
     # Upload policy
     max_upload_mb: int = 15

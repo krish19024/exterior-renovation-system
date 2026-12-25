@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 RegionType = Literal["main_wall", "balcony", "pillar", "parapet", "gate", "roof_edge", "railing", "window", "door"]
 Color = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
@@ -10,27 +10,49 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 Email = Annotated[
     str, StringConstraints(strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 ]
-Feet = Annotated[float, Field(gt=0, le=500, allow_inf_nan=False)]
+# Not just above zero: dividing by next to nothing gives a quantity without end
+Feet = Annotated[float, Field(ge=0.01, le=500, allow_inf_nan=False)]
 Rate = Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
-Coverage = Annotated[float, Field(gt=0, le=10_000, allow_inf_nan=False)]
+Coverage = Annotated[float, Field(ge=0.01, le=10_000, allow_inf_nan=False)]
 Percent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 Coats = Annotated[int, Field(ge=1, le=6)]
 Point = Annotated[list[Annotated[float, Field(allow_inf_nan=False)]], Field(min_length=2, max_length=2)]
+Outline = Annotated[list[Point], Field(max_length=400)]
 
 
 class Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+def _uncommon(password: str) -> str:
+    from app.services.accounts import is_common  # here, because the services import the models
+
+    if is_common(password):
+        raise ValueError("Many people use this password, so it is easy to guess. Choose another one.")
+    return password
+
+
+NewPassword = Annotated[str, Field(min_length=8, max_length=128), AfterValidator(_uncommon)]
+
+
 class Register(Body):
     name: Name
     email: Email
-    password: Annotated[str, Field(min_length=8, max_length=128)]
+    password: NewPassword
 
 
 class Login(Body):
     email: Email
     password: Annotated[str, Field(max_length=128)]
+
+
+class PasswordChange(Body):
+    current: Annotated[str, Field(max_length=128)]
+    new: NewPassword
+
+
+class AccountDelete(Body):
+    password: Annotated[str, Field(max_length=128)] = ""  # guests have none
 
 
 class ProjectCreate(Body):
@@ -48,7 +70,7 @@ class ProjectUpdate(Body):
 
 class RegionIn(Body):
     type: RegionType
-    polygon: list[Point]
+    polygon: Outline
     name: Name | None = None
     source: Literal["manual", "ai", "ai_click", "corrected"] = "manual"
     confidence: Annotated[float, Field(ge=0, le=1)] | None = None
@@ -61,14 +83,14 @@ class RegionBatch(Body):
 
 class RegionUpdate(Body):
     type: RegionType | None = None
-    polygon: list[Point] | None = None
+    polygon: Outline | None = None
     name: Name | None = None
     confirmed: bool | None = None
 
 
 class ClickSegment(Body):
     points: Annotated[list[Point], Field(min_length=1, max_length=12)]
-    labels: list[Literal[0, 1]]
+    labels: Annotated[list[Literal[0, 1]], Field(max_length=12)]
 
     @model_validator(mode="after")
     def _match(self):
@@ -115,7 +137,7 @@ class Calibration(Body):
     """line: a marked edge of known length. plane: 4 corners of a flat rectangle of known width and height."""
 
     mode: Literal["line", "plane"]
-    points: list[Point]
+    points: Annotated[list[Point], Field(max_length=4)]
     length_ft: Feet | None = None
     width_ft: Feet | None = None
     height_ft: Feet | None = None
@@ -137,7 +159,7 @@ class RegionDimensions(Body):
     height_ft: Feet | None = None
     depth_ft: Feet | None = None
     length_ft: Feet | None = None
-    area_ft: Annotated[float, Field(gt=0, le=50_000, allow_inf_nan=False)] | None = None
+    area_ft: Annotated[float, Field(ge=0.01, le=50_000, allow_inf_nan=False)] | None = None
     exposed_sides: Annotated[int, Field(ge=1, le=4)] | None = None
     on_site: bool = False
 

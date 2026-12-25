@@ -26,6 +26,18 @@ docker run -p 7860:7860 facade-planner
 
 Then open <http://localhost:7860>.
 
+## Limits
+
+The server limits sign-in attempts, uploads, AI requests and the number of projects, so that one visitor cannot block the others. The numbers are in `backend/app/services/limits.py`. They are counted in memory: run one server process, and expect the counts to start again after a restart.
+
+Some limits count per visitor address, which the server learns from the proxy in front of it. The containers believe proxies on private networks only. If your proxy has a public address, add it to `FORWARDED_ALLOW_IPS`. Otherwise all visitors count as one and can block each other. Never use `*`, because then a visitor can invent an address.
+
+## Fixed versions
+
+The containers install exact versions: the base images and the GitHub action by hash, Python packages from `backend/requirements.lock`, website packages from `package-lock.json`. After changing `requirements.txt`, run `python tools/lock_requirements.py` from `backend/`. Update the image hashes from time to time to get security fixes.
+
 ## Stored data
+
+The containers delete guests, with their projects and photos, 30 days after their last visit. Change `GUEST_DAYS`, or set it to 0 to keep everything. It is 0 when the app runs without a container. Registered users can delete their account themselves.
 
 On a Space, projects, photos and accounts are deleted at every restart. Visitors should download their PDF. To keep data, attach a persistent disk and point `STORAGE_DIR` and `DATABASE_URL` at it.

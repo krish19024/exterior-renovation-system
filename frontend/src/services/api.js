@@ -37,6 +37,9 @@ export const api = {
   register: (body) => http.post('/auth/register', body),
   login: (body) => http.post('/auth/login', body),
   logout: () => http.post('/auth/logout'),
+  changePassword: (body) => http.put('/auth/password', body),
+  logoutOthers: () => http.post('/auth/logout-others'),
+  deleteAccount: (password) => http.post('/auth/delete-account', { password }),
 
   projects: () => http.get('/projects'),
   project: (id) => http.get(p(id)),

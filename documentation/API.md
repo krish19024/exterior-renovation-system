@@ -1,6 +1,6 @@
 # API summary
 
-Base URL: `http://127.0.0.1:8000`. Request and response schemas are at `/docs` while the server runs.
+Base URL: `http://127.0.0.1:8000`. Request and response schemas are at `/docs` while the server runs. The containers switch that page off. Set `API_DOCS=true` to show it.
 
 The browser gets a session cookie from `/api/auth/guest`, `/register` or `/login`. Project routes need it. Another user's project returns 404.
 
@@ -15,6 +15,9 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `POST` | `/api/auth/login` | Sign in. Projects made as a guest move into the account |
 | `POST` | `/api/auth/logout` | Sign out |
 | `GET` | `/api/auth/me` | Current user, or null |
+| `PUT` | `/api/auth/password` | Change the password. Other devices are signed out |
+| `POST` | `/api/auth/logout-others` | Sign out on every other device |
+| `POST` | `/api/auth/delete-account` | Delete the user and everything they stored |
 
 ## Projects and photo
 

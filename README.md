@@ -26,6 +26,7 @@ It is a planning tool. Previews are conceptual and costs are advisory. It does n
 | --- | --- |
 | First page | Watch one house go from photo to bill, then ask for another look |
 | Projects | Create, open, rename and delete. Work as a guest or keep projects in an account. Guest projects move into it when signing in |
+| Account | Change the password, sign out other devices, or delete the account with everything in it |
 | Photo | Drag and drop JPG or PNG, see upload and quality status, replace the photo |
 | Sections | The app finds the wall, windows, doors and roof edge as soon as a photo is added. Correct them: magic select, draw, box, move points, change type, delete, undo |
 | Design | 17 materials in 7 categories, each with its price for the chosen part. Describe a look or a budget. Photo or 3D view. Several designs per house, compared side by side. Optional photorealistic version |

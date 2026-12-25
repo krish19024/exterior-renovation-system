@@ -81,4 +81,5 @@ erDiagram
 - **3D is loaded only when it is needed.** Without WebGL the photo view stays.
 - **Stale previews are detected.** Each picture stores a signature of its sections and materials. If those change, the app renders it again or says it is out of date.
 - **Photos are private.** Images are served through routes that check the owner. Another user gets "not found". API keys stay on the server.
+- **One visitor cannot block the rest.** Request size, sign-in attempts, uploads, AI requests and stored projects are limited. When the AI queue is full, the server says so at once. Changes to the same project wait for each other, so two open tabs cannot create the same section number.
 - **Safe fallbacks.** Without models, users draw by hand. Without an image key, or if the provider fails, the overlay preview still works.

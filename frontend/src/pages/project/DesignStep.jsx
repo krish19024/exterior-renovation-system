@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useApp } from '../../App.jsx'
 import { LabelAt, Outlines, Picture, StageTag } from '../../components/PhotoStage.jsx'
@@ -32,7 +32,8 @@ function HoldToSee({ on, onChange }) {
 export default function DesignStep({ project, design, act, go }) {
   const { caps } = useApp()
   const toast = useToast()
-  const [params, setParams] = useSearchParams()
+  const { pathname, state: arrived } = useLocation()
+  const navigate = useNavigate()
   const { list: materials, error } = useMaterials()
   const surfaces = useMemo(() => project.regions.filter((r) => !isOpening(r.type)), [project.regions])
   const given = useMemo(() => Object.fromEntries(design.assignments.map((a) => [a.region_id, a])), [design.assignments])
@@ -96,15 +97,15 @@ export default function DesignStep({ project, design, act, go }) {
     setThinking(false)
   }, [act, answer, design.id, design.name, empty, project.id])
 
-  // A request typed on the first page arrives in the address
-  const request = params.get('ask')
+  // A request typed on the first page comes along with the visit, not in the address: a link must not start anything
+  const request = arrived?.ask
   const asked = useRef(false)
   useEffect(() => {
     if (!request || asked.current) return
     asked.current = true
-    setParams({}, { replace: true })
+    navigate(pathname, { replace: true })
     ask(request)
-  }, [request, ask, setParams])
+  }, [request, ask, navigate, pathname])
 
   const undo = () => act(async () => {
     const { back } = answer

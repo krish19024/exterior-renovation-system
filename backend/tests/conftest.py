@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 from app.main import app  # noqa: E402
+from app.services.limits import limiter  # noqa: E402
 
 
 def house_image(size=(1200, 900)) -> Image.Image:
@@ -40,6 +41,12 @@ def encode(img: Image.Image, fmt="JPEG", **kw) -> bytes:
 def server():
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    """All tests share one address, so each starts with new counts."""
+    limiter.clear()
 
 
 @pytest.fixture
@@ -80,4 +87,26 @@ def ready(client, project):
     ]
     r = client.post(f"/api/projects/{project['id']}/regions", json={"regions": regions})
     assert r.status_code == 201, r.text
+    return r.json()
+
+
+def region(p, type_):
+    return next(r for r in p["regions"] if r["type"] == type_)
+
+
+def assign(client, p, type_, material, **kw):
+    body = {"design_id": p["active_design_id"], "region_ids": [region(p, type_)["id"]], "material_id": material, **kw}
+    return client.post(f"/api/projects/{p['id']}/assignments", json=body)
+
+
+@pytest.fixture
+def furnished(client, ready):
+    for type_, material in [
+        ("main_wall", "paint-weatherproof"),
+        ("balcony", "stone-ledge"),
+        ("pillar", "tile-stone-look"),
+        ("railing", "railing-glass"),
+    ]:
+        r = assign(client, ready, type_, material)
+        assert r.status_code == 201, r.text
     return r.json()
