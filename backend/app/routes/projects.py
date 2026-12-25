@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.database import get_db
 from app.models import Design, Project, User
-from app.routes.common import find_design, owned_project, project_out, project_summary, with_photo
+from app.routes.common import find_design, new_project, owned_project, project_out, project_summary, with_photo
 from app.schemas.api import DesignCreate, DesignUpdate, ProjectCreate, ProjectUpdate, RedesignIn
 from app.services import images, workflow
 from app.services.ai_redesign import RedesignFailed
@@ -25,17 +25,6 @@ def _file(folder: Path, name: str | None) -> FileResponse:
     return FileResponse(folder / name, headers=_PRIVATE)
 
 
-def _new_project(db: Session, user: User, body: ProjectCreate) -> Project:
-    p = Project(user_id=user.id, **body.model_dump())
-    db.add(p)
-    db.flush()
-    d = Design(project_id=p.id, version=1, name="Design 1")
-    db.add(d)
-    db.flush()
-    p.active_design_id = d.id
-    return p
-
-
 @router.get("")
 def list_projects(db: Session = Depends(get_db), user: User = Depends(current_user)):
     rows = db.scalars(select(Project).filter_by(user_id=user.id).order_by(Project.updated_at.desc()))
@@ -44,7 +33,7 @@ def list_projects(db: Session = Depends(get_db), user: User = Depends(current_us
 
 @router.post("", status_code=201)
 def create_project(body: ProjectCreate, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    p = _new_project(db, user, body)
+    p = new_project(db, user, body)
     db.commit()
     db.refresh(p)
     return project_out(p)
@@ -65,7 +54,7 @@ def upload(
     data = file.file.read(limit + 1)
     project = owned_project(project_id, db, user) if project_id else None
     if project is None:
-        project = _new_project(db, user, ProjectCreate(name=(name or "").strip() or "My house"))
+        project = new_project(db, user, ProjectCreate(name=(name or "").strip() or "My house"))
     try:
         info = images.validate_and_store(data, project.id)
     except images.ImageRejected as e:
@@ -125,8 +114,8 @@ def get_image(project: Project = Depends(with_photo)):
 
 @router.post("/{project_id}/designs", status_code=201, tags=["Designs"])
 def create_design(body: DesignCreate, project: Project = Depends(owned_project), db: Session = Depends(get_db)):
-    if len(project.designs) >= 12:
-        raise HTTPException(409, "A project can hold 12 designs. Delete one first.")
+    if len(project.designs) >= workflow.MAX_DESIGNS:
+        raise HTTPException(409, f"A project can hold {workflow.MAX_DESIGNS} designs. Delete one first.")
     version = max((d.version for d in project.designs), default=0) + 1
     d = Design(project_id=project.id, version=version, name=body.name or f"Design {version}")
     db.add(d)

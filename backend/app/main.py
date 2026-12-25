@@ -12,8 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from app.config import APP_DIR, get_settings
 from app.database import Base, SessionLocal, engine
 from app.models import Material
-from app.routes import auth, estimation, materials, projects, regions
+from app.routes import assistant, auth, estimation, materials, projects, regions
 from app.services.ai_redesign import provider
+from app.services.brief import looks
 from app.services.masks import REGION_TYPES
 
 log = logging.getLogger("uvicorn.error")
@@ -65,9 +66,10 @@ async def invalid_request(_: Request, e: RequestValidationError):
     return JSONResponse({"detail": message}, status_code=422)
 
 
-for module in (auth, projects, regions, materials, estimation):
+for module in (auth, assistant, projects, regions, materials, estimation):
     app.include_router(module.router)
 app.include_router(estimation.calculator)
+app.include_router(assistant.results)
 
 
 @app.get("/api/health", tags=["System"])
@@ -81,7 +83,12 @@ def capabilities():
         "app_name": settings.app_name,
         "ai_segmentation": settings.ai_segmentation_enabled,
         "ai_redesign": provider(),
+        "assistant": settings.assistant_model if settings.assistant_provider == "claude" else "local",
         "region_types": REGION_TYPES,
+        "looks": [
+            {"key": k, "title": v["title"], "colors": [v["slots"][s][0][1] for s in ("main_wall", "parapet", "pillar")]}
+            for k, v in looks().items()
+        ],
         "upload": {
             "max_mb": settings.max_upload_mb,
             "min_width": settings.min_width,

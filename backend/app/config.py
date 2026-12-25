@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     stability_api_key: str = ""
     image_timeout_seconds: int = 180
 
+    # Who reads requests to the design assistant: the model on this server, or Claude (paid, sends the sentence only)
+    assistant_provider: str = "local"  # local | claude
+    anthropic_api_key: str = ""
+    assistant_model: str = "claude-opus-5-6"
+
     # Defaults used only when the user gives no measurement. Always labelled as assumptions.
     default_door_height_ft: float = 7.0
     default_window_height_ft: float = 4.0

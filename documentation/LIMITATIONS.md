@@ -10,17 +10,29 @@
 
 ## AI detection
 
-- The facade model learned mostly from European buildings. It misses or mislabels parts of Indian houses. In our samples it marked a door as a window.
-- Parapets, gates and railings are not detected. Users add them with magic select or by drawing.
+- On four test photos the app found 26 of 38 windows and doors and made 5 wrong guesses. Users check every outline.
+- It marks one main wall. Pillars, separate walls, parapets, gates and railings are added with magic select or by drawing.
+- One click works for windows and doors (29 of 38 good) but rarely for whole walls (2 of 8).
 - Roof edges are placed along the skyline by geometry.
 - The confidence value comes from the model. It is not a measure of accuracy.
+
+## Design assistant
+
+- It reads English and some common Hindi words. On 80 new requests it got every detail right in 59.
+- It knows a fixed set of looks and the materials in the catalogue. Fit scores are our own judgement of taste.
+- A limit covers material and labour at the rates in the app, not scaffolding or repair.
+
+## 3D view
+
+- It is made from one photo. It shows depth, not real distances, and turns only a few degrees.
+- What the photo does not show is filled with a mirrored piece of the wall beside it. Trees and wires can still tear at the edges.
 
 ## Previews
 
 - Previews are conceptual. Real shade, texture size and joints will differ.
 - The overlay keeps the photo's shadows, so strong old patterns can show through faintly.
 - Areas seen through a new railing are filled with nearby colours, not the real view.
-- The optional AI version was tested with simulated provider replies only. Live quality, speed and price are unknown.
+- The optional photorealistic version was tested with simulated provider replies only. Live quality, speed and price are unknown.
 
 ## Costs
 

@@ -1,0 +1,40 @@
+{"text": "Our limit is one lakh rupees, we like a rustic farmhouse feeling", "look": "warm", "budget": 100000}
+{"text": "Please avoid glass, small children live here", "avoid": ["glass"]}
+{"text": "futuristic and sharp, white with black accents", "look": "modern", "wants": [[null, "white", null], [null, "charcoal", null]]}
+{"text": "put bricks on both pillars and repaint the walls cream", "wants": [["brick", null, "pillar"], ["paint", "cream", "main_wall"]]}
+{"text": "the quote is too high, bring down the price", "cheaper": true}
+{"text": "Spend at most 45,000. Only paint.", "budget": 45000, "only_materials": ["paint"]}
+{"text": "a palace like house, sandstone everywhere", "look": "elegant", "wants": [["sandstone", null, null]]}
+{"text": "Rajasthani heritage home with a stone gate", "look": "traditional", "wants": [["stone", null, "gate"]]}
+{"text": "dhai lakh tak, luxury chahiye", "look": "elegant", "budget": 250000}
+{"text": "leave the railing, change the parapet to concrete", "keep_parts": ["railing"], "wants": [["concrete", null, "parapet"]]}
+{"text": "sea facing villa, whites and blues", "look": "coastal"}
+{"text": "Can the pillar be charcoal slate?", "wants": [["slate", "charcoal", "pillar"]]}
+{"text": "we do not want any metal", "avoid": ["metal"]}
+{"text": "an urban, unfinished, bare concrete look for around 1.3 lakh", "look": "industrial", "budget": 130000, "wants": [["concrete", null, null]]}
+{"text": "light grey walls, wooden entrance, steel handrail", "wants": [[null, "grey", "main_wall"], ["wood", null, "feature_wall"], ["steel", null, "railing"]]}
+{"text": "Everything in paint please, nothing else", "only_materials": ["paint"]}
+{"text": "eighty thousand maximum and keep it homely", "look": "warm", "budget": 80000}
+{"text": "remove the tiles", "avoid": ["tile"]}
+{"text": "contemporary but affordable", "look": "modern", "cheaper": true}
+{"text": "My wife wants a peach coloured house", "wants": [[null, "peach", "main_wall"]]}
+{"text": "just the railing, make it glass", "only_parts": ["railing"], "wants": [["glass", null, "railing"]]}
+{"text": "like the havelis of Ahmedabad", "look": "traditional"}
+{"text": "neat straight geometric front, 1.1 lakh budget", "look": "modern", "budget": 110000}
+{"text": "Do not change the front door wall", "keep_parts": ["feature_wall"]}
+{"text": "ghar ko sundar banao, budget 70 hazar", "budget": 70000}
+{"text": "something that looks expensive but costs less than 90k", "look": "elegant", "budget": 90000}
+{"text": "blue parapet and white railing", "wants": [[null, "blue", "parapet"], [null, "white", "railing"]]}
+{"text": "raise the limit to 1.5 lakh and add stone to the pillar", "budget": 150000, "wants": [["stone", null, "pillar"]]}
+{"text": "Dark steel and rough walls, like a workshop", "look": "industrial", "wants": [["steel", "charcoal", null]]}
+{"text": "no paint on the pillar, use rubble stone", "wants": [["rubble", null, "pillar"]], "avoid": ["paint"]}
+{"text": "calm and natural, lots of timber", "look": "warm", "wants": [["wood", null, null]]}
+{"text": "I only want to change the balcony", "only_parts": ["balcony"]}
+{"text": "white and airy like Santorini", "look": "coastal", "wants": [[null, "white", null]]}
+{"text": "Total should not cross 1 lakh", "budget": 100000}
+{"text": "sasta wala option dikhao", "cheaper": true}
+{"text": "grey stone on the gate, brown louvres near the entrance", "wants": [["stone", "grey", "gate"], ["louvre", "brown", "feature_wall"]]}
+{"text": "ethnic Indian character with brick", "look": "traditional", "wants": [["brick", null, null]]}
+{"text": "keep the pillars and the parapet, make the rest modern under 75k", "look": "modern", "budget": 75000, "keep_parts": ["pillar", "parapet"]}
+{"text": "one and a half lakh, classy and rich", "look": "elegant", "budget": 150000}
+{"text": "no stone, no brick, no louvres", "avoid": ["stone", "brick", "louvre"]}

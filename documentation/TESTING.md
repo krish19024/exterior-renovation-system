@@ -8,11 +8,11 @@ Results from 25 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft 
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 4` | 92 passed in about 50 s |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 143 passed in about 50 s |
 | Python lint | `.venv\Scripts\ruff check app tests` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |
-| Full workflow in a browser | `npm run e2e`, with the app running | 13 of 13 steps, no browser errors |
+| Full workflow in a browser | `npm run e2e`, with the app running | 17 of 17 steps, no browser errors |
 
 Install the test tools first: `.venv\Scripts\python -m pip install -r requirements-dev.txt`.
 
@@ -27,8 +27,20 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Screen position:** changing a rate keeps the page where it is.
 - **Production setup:** a clean copy, built with the steps of the Dockerfile and run with secure cookies, passes the same browser workflow. This was done on Windows. The *Container* workflow on GitHub repeats it in a real Linux container on every push.
 - **AI models:** the real models run on sample photos, including one with no building.
+- **Working during the search:** a new name or a wall drawn while the models look is kept. Sections found on an old photo are not put on a new one.
+- **Design assistant:** budgets, looks, wishes, follow-ups and refusals. The search is compared with trying every combination. Prices equal the estimate.
+- **3D:** plane fitting, and the depth map survives being saved and read.
+- **First page:** its bill equals the calculator.
+
+## Measured quality
+
+`python -m app.scripts.evaluate` writes `backend/app/data/evaluation.json`, and the *How it works* page shows it. Results are in [AI_MODELS.md](AI_MODELS.md).
 
 ## Checked with one-off browser scripts
+
+New design, 25 December 2026: every screen at 1440 px and 390 px and the main ones at 1366 px, without errors. Keyboard focus on the first page, the version for people who switch off animation, and 3D on all four sample photos.
+
+Earlier version of the app:
 
 Odd photo formats, invalid input, keyboard and touch use, undo, replacing photos, design versions, session loss, sign in and out, and 420 malformed API requests (none caused a server error). The AI version was run against a local fake provider.
 
@@ -36,7 +48,7 @@ Each screen at 1440 px and 390 px wide, all four drawing tools, both scale metho
 
 ## Not tested
 
-- A live OpenAI or Stability request
+- A live Claude, OpenAI or Stability request
 - Areas compared with a site survey
 - Safari and Firefox
 - Many users at the same time beyond a small concurrency test

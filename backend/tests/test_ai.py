@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from app.services import segmentation
 from app.services.ai_models import MODELS
 from app.services.segmentation import detect_regions, segment_at
 from app.utils.geometry import clean_polygon, polygon_mask
@@ -46,3 +47,34 @@ def test_no_building_gives_no_regions():
     noise = np.random.default_rng(0).integers(90, 140, (600, 800, 3)).astype(np.uint8)
     result = detect_regions("noise", noise)
     assert result["regions"] == [] and "No building structure" in result["notes"][0]
+
+
+def test_work_goes_on_while_the_models_look(client, project, monkeypatch):
+    """A new name or a wall drawn during the search must not be lost."""
+    pid = project["id"]
+    box = [[100, 100], [200, 100], [200, 400], [100, 400]]
+
+    def look(photo, rgb):
+        client.put(f"/api/projects/{pid}", json={"name": "New name"})
+        client.post(f"/api/projects/{pid}/regions", json={"regions": [{"type": "pillar", "polygon": box}]})
+        window = [[x + 300, y] for x, y in box]
+        return {"regions": [{"type": "window", "polygon": window, "confidence": 0.9}], "notes": []}
+
+    monkeypatch.setattr(segmentation, "detect_regions", look)
+    p = client.post(f"/api/projects/{pid}/regions/detect").json()
+    assert p["name"] == "New name" and [r["type"] for r in p["regions"]] == ["pillar", "window"]
+
+
+def test_sections_of_an_old_photo_are_not_put_on_a_new_one(client, project, jpg, monkeypatch):
+    pid = project["id"]
+
+    def look(photo, rgb):
+        client.post(
+            "/api/projects/upload", files={"file": ("new.jpg", jpg, "image/jpeg")}, data={"project_id": pid}
+        ).raise_for_status()
+        return {"regions": [{"type": "window", "polygon": [[9, 9], [90, 9], [90, 90]], "confidence": 0.9}], "notes": []}
+
+    monkeypatch.setattr(segmentation, "detect_regions", look)
+    r = client.post(f"/api/projects/{pid}/regions/detect")
+    assert r.status_code == 409 and "changed" in r.json()["detail"]
+    assert client.get(f"/api/projects/{pid}").json()["regions"] == []

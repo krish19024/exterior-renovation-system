@@ -3,9 +3,21 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Design, Project, Region, User
+from app.schemas.api import ProjectCreate
 from app.services import workflow
 from app.services.auth import current_user
 from app.services.masks import REGION_TYPES
+
+
+def new_project(db: Session, user: User, body: ProjectCreate) -> Project:
+    p = Project(user_id=user.id, **body.model_dump())
+    db.add(p)
+    db.flush()
+    d = Design(project_id=p.id, version=1, name="Design 1")
+    db.add(d)
+    db.flush()
+    p.active_design_id = d.id
+    return p
 
 
 def owned_project(project_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)) -> Project:
@@ -108,6 +120,7 @@ def project_summary(p: Project) -> dict:
         "cover_url": cover,
         "region_count": len(p.regions),
         "design_count": len(p.designs),
+        "design_name": design.name if design else None,
         "grand_total": design.estimate.grand_total if design and design.estimate else None,
     }
 

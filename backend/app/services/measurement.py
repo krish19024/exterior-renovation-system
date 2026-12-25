@@ -38,13 +38,11 @@ class Scale:
 
     def area(self, mask: np.ndarray) -> float:
         """Sum of each pixel's true area. For a homography the local area factor is |det H| / |w|^3."""
-        ys, xs = np.nonzero(mask)
-        if not len(xs):
-            return 0.0
         h = self.matrix
         det = abs(np.linalg.det(h))
         if not self.perspective:
-            return float(len(xs) * det / abs(h[2, 2]) ** 3)
+            return float(np.count_nonzero(mask) * det / abs(h[2, 2]) ** 3)
+        ys, xs = np.nonzero(mask)
         w = h[2, 0] * (xs + 0.5) + h[2, 1] * (ys + 0.5) + h[2, 2]
         return float(np.sum(det / np.abs(w) ** 3))
 
@@ -136,6 +134,13 @@ def _oriented_size(ft: np.ndarray) -> tuple[float, float]:
     return (la, lb) if a_is_width else (lb, la)
 
 
+def _box(polygon: Polygon) -> tuple[slice, slice]:
+    """Rows and columns of a mask that the outline can touch. Counting only there keeps large photos fast."""
+    p = np.asarray(polygon)
+    (x0, y0), (x1, y1) = np.maximum(np.floor(p.min(0)).astype(int) - 1, 0), np.ceil(p.max(0)).astype(int) + 2
+    return slice(y0, y1), slice(x0, x1)
+
+
 def pillar_perimeter(width: float, depth: float, sides: int) -> float:
     """Exposed perimeter. 4 sides is free-standing; 3 and 2 are built against a wall or corner."""
     return {1: width, 2: width + depth, 3: width + 2 * depth, 4: 2 * (width + depth)}[sides]
@@ -146,6 +151,9 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
     sizes: dict[str, tuple[float, float]] = {}
     front: dict[str, float] = {}  # real front-face area of the pixels each region owns
     stretch: dict[str, float | None] = {}  # typed size / photo size, or None for a full width x height rectangle
+
+    boxes = {i.shape.id: _box(i.shape.polygon) for i in inputs}
+    pixels = {k: np.count_nonzero(mask[boxes[k]]) for k, mask in masks.owned.items()}
 
     for i in inputs:
         sid, m = i.shape.id, i.manual
@@ -160,8 +168,8 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
         # With one typed side the outline keeps its shape and is stretched; two typed sides describe a rectangle
         both = bool(m.get("width_ft") and m.get("height_ft"))
         stretch[sid] = None if both else (w * h / photo_size if photo_size else 1.0)
-        full_px = int(masks.full[sid].sum())
-        owned_share = masks.owned[sid].sum() / full_px if full_px else 0
+        full_px = np.count_nonzero(masks.full[sid][boxes[sid]])
+        owned_share = pixels[sid] / full_px if full_px else 0
         if m.get("area_ft") and i.shape.type != "pillar":
             front[sid] = m["area_ft"]
         elif stretch[sid] is None:
@@ -209,12 +217,11 @@ def measure_regions(inputs: list[MeasureInput], scale: Scale, width: int, height
                     o = j.shape
                     if o.id == s.id or o.type == "railing":
                         continue
-                    owned = masks.owned[o.id]
-                    total = int(owned.sum())
-                    shared = int((owned & masks.full[s.id]).sum()) if total else 0
+                    box = boxes[o.id]
+                    shared = np.count_nonzero(masks.owned[o.id][box] & masks.full[s.id][box])
                     if not shared:
                         continue
-                    share = front[o.id] * shared / total
+                    share = front[o.id] * shared / pixels[o.id]
                     if o.type in OPENINGS:
                         openings += share
                     else:

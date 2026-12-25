@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -74,11 +75,17 @@ def add_regions(body: RegionBatch, project: Project = Depends(with_photo), db: S
 @router.post("/detect", summary="Suggest regions with the pretrained models")
 def detect(project: Project = Depends(with_photo), db: Session = Depends(get_db)):
     """Replaces earlier unconfirmed AI suggestions. Regions the user drew, edited or confirmed are kept."""
+    project_id, photo = project.id, project.working_path
     rgb = _photo(project)
     try:
-        found = segmentation.detect_regions(project.working_path, rgb)
+        found = segmentation.detect_regions(photo, rgb)
     except ModelUnavailable as e:
         raise HTTPException(503, _NO_AI) from e
+    # People keep working while the models look, so continue with the project as it is now
+    db.expire_all()
+    project = db.scalar(select(Project).filter_by(id=project_id))
+    if project is None or project.working_path != photo:
+        raise HTTPException(409, "The photo was changed during the search. Search again.")
     for r in [r for r in project.regions if r.source == "ai" and not r.confirmed]:
         images.remove(get_settings().generated_dir, r.mask_path)
         project.regions.remove(r)

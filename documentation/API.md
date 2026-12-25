@@ -27,6 +27,8 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `PUT` | `/api/projects/{id}` | Change name, notes, floors or active design |
 | `DELETE` | `/api/projects/{id}` | Delete the project and its files |
 | `GET` | `/api/projects/{id}/image` | The photo, only for its owner |
+| `POST` | `/api/projects/sample` | Open the finished sample house |
+| `GET` | `/api/projects/{id}/depth` | Relative depth as a PNG, for the 3D view |
 
 ## Sections
 
@@ -60,6 +62,8 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `PUT` | `/api/projects/{id}/designs/{design_id}` | Update Design |
 | `DELETE` | `/api/projects/{id}/designs/{design_id}` | Delete Design |
 | `GET` | `/api/projects/{id}/designs/{design_id}/image` | Design Image |
+| `POST` | `/api/projects/{id}/assistant` | Describe a look or a budget, get a design |
+| `GET` | `/api/projects/{id}/prices` | What every material costs on every section |
 | `POST` | `/api/projects/{id}/redesign` | Render the redesigned house |
 | `GET` | `/api/projects/{id}/assignments` | List Assignments |
 | `POST` | `/api/projects/{id}/assignments` | Apply a material to regions |

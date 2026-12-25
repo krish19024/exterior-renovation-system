@@ -8,6 +8,8 @@ pillow==13.0.0
 opencv-python-headless==5.1.0.95
 numpy==2.5.5
 onnxruntime==1.32.0
+tokenizers==1.0.1
+anthropic==2.25.0  # only used when ANTHROPIC_API_KEY is set
 reportlab==5.2.0
 httpx==0.29.0
 uharfbuzz==0.57.0  # shapes Hindi and Gujarati text in the PDF

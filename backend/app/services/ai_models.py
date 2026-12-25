@@ -48,6 +48,29 @@ MODELS = {
         "f4514391764fbd56e08e119060d874ecd7d52994bfb1968af159e12d4943b5bb",
         f"{_HF}/Xenova/slimsam-77-uniform/resolve/main/onnx/prompt_encoder_mask_decoder.onnx",
     ),
+    # OWL-ViT (Apache-2.0): finds the thing a word names, so it is not limited to European street fronts
+    "words": ModelFile(
+        "owlvit_base_patch32.onnx",
+        "06af49bd5db977936bcddad2b45d0031072673517579d15b8cb42bf015a94156",
+        f"{_HF}/Xenova/owlvit-base-patch32/resolve/main/onnx/model_quantized.onnx",
+    ),
+    # Depth Anything V2 Small (Apache-2.0): relative depth from one photo, for the 3D view
+    "depth": ModelFile(
+        "depth_anything_v2_small.onnx",
+        "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d",
+        f"{_HF}/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx",
+    ),
+    # all-MiniLM-L6-v2 (Apache-2.0): turns a sentence into a vector, so the assistant can match a style by meaning
+    "text": ModelFile(
+        "minilm_l6_v2.onnx",
+        "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+        f"{_HF}/Xenova/all-MiniLM-L6-v2/resolve/main/onnx/model_quantized.onnx",
+    ),
+    "text_tokenizer": ModelFile(
+        "minilm_tokenizer.json",
+        "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+        f"{_HF}/Xenova/all-MiniLM-L6-v2/resolve/main/tokenizer.json",
+    ),
 }
 
 
@@ -55,7 +78,30 @@ class ModelUnavailable(RuntimeError):
     pass
 
 
-_sessions: dict[str, ort.InferenceSession] = {}
+class Model:
+    """A loaded model that hands its working memory back after each run.
+
+    onnxruntime keeps the largest amount it ever used, which added up to 6.4 GB over all models. Now it is
+    about 0.6 GB between runs. Runs take turns, so two users at once do not double the peak of 3 GB.
+    """
+
+    _turn = threading.Lock()
+
+    def __init__(self, path: Path):
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 4  # leave cores free for other users
+        opts.enable_mem_pattern = False
+        self._session = ort.InferenceSession(path, opts, providers=["CPUExecutionProvider"])
+        self.first_input = self._session.get_inputs()[0].name
+
+    def run(self, outputs: list[str] | None, inputs: dict) -> list:
+        after = ort.RunOptions()
+        after.add_run_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0")
+        with Model._turn:
+            return self._session.run(outputs, inputs, after)
+
+
+_sessions: dict[str, Model] = {}
 _lock = threading.Lock()
 
 
@@ -95,12 +141,10 @@ def fetch(name: str) -> Path:
     return path
 
 
-def session(name: str) -> ort.InferenceSession:
+def session(name: str) -> Model:
     if not get_settings().ai_segmentation_enabled:
         raise ModelUnavailable("AI detection is switched off on this server")
     with _lock:
         if name not in _sessions:
-            opts = ort.SessionOptions()
-            opts.intra_op_num_threads = 4  # leave cores free for other users
-            _sessions[name] = ort.InferenceSession(fetch(name), opts, providers=["CPUExecutionProvider"])
+            _sessions[name] = Model(fetch(name))
         return _sessions[name]

@@ -1,81 +1,73 @@
-import { AlertTriangle, CheckCircle2, Info, LoaderCircle, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 const BUTTON = {
-  primary: 'bg-brand text-white hover:bg-brand-dark disabled:bg-[#8f8f8f]',
-  secondary: 'border border-edge bg-white text-ink hover:border-brand hover:bg-brand-soft disabled:text-[#8a8a8a] disabled:bg-white disabled:border-line',
-  ghost: 'text-ink hover:bg-brand-soft disabled:text-[#8a8a8a]',
-  danger: 'text-bad hover:bg-bad-soft',
-  // On the dark dock
-  dock: 'bg-white/10 text-white hover:bg-white/20',
-  light: 'bg-white text-ink hover:bg-sun disabled:bg-white/20 disabled:text-white/70',
+  // One bright button per screen: the next step
+  primary: 'h-13 rounded-[10px] bg-sun px-5.5 font-semibold hover:bg-sun-deep disabled:bg-[#efeee9] disabled:text-[#6f6f6f]',
+  secondary: 'h-11 rounded-[10px] border border-edge bg-white px-4 text-[15px] font-medium hover:border-ink hover:bg-wash disabled:border-line disabled:text-[#767676]',
+  quiet: 'h-11 rounded-[10px] px-3 text-[15px] text-muted hover:text-ink hover:underline underline-offset-3 disabled:text-[#767676]',
+  danger: 'h-11 rounded-[10px] px-3 text-[15px] font-medium text-bad hover:bg-bad-soft',
+  onPhoto: 'h-11 rounded-[10px] bg-white px-4 text-[15px] font-medium hover:bg-wash aria-pressed:bg-ink aria-pressed:text-white',
 }
+export const buttonClass = (variant = 'secondary') => `inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap transition-colors duration-150 active:translate-y-px ${BUTTON[variant]}`
 
-export function Button({ variant = 'secondary', size = 'md', busy, icon: Icon, className = '', children, disabled, ...rest }) {
-  const dims = size === 'sm' ? 'h-9 px-3 text-sm' : 'h-11 px-5'
+export function Button({ variant = 'secondary', busy, icon: Icon, className = '', children, disabled, ...rest }) {
   return (
-    <button
-      type="button"
-      disabled={disabled || busy}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors ${dims} ${BUTTON[variant]} ${className}`}
-      {...rest}
-    >
-      {busy ? <LoaderCircle size={17} className="animate-spin" aria-hidden /> : Icon && <Icon size={17} aria-hidden />}
-      {children}
+    <button type="button" disabled={disabled || Boolean(busy)} aria-busy={busy ? true : undefined} className={`${buttonClass(variant)} ${className}`} {...rest}>
+      {Icon && !busy && <Icon size={19} strokeWidth={1.8} aria-hidden />}
+      {busy || children}
     </button>
   )
 }
 
-export function IconButton({ icon: Icon, label, active, className = '', ...rest }) {
+export function IconButton({ icon: Icon, label, className = '', ...rest }) {
   return (
     <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${active ? 'bg-brand text-white' : 'text-ink hover:bg-brand-soft'} ${className}`}
+      type="button" aria-label={label} title={label}
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-150 hover:bg-wash disabled:text-[#a5a5a5] disabled:hover:bg-transparent ${className}`}
       {...rest}
     >
-      <Icon size={18} aria-hidden />
+      <Icon size={20} strokeWidth={1.8} aria-hidden />
     </button>
   )
 }
 
-const NOTICE = {
-  info: { icon: Info, box: 'bg-brand-soft', tone: 'text-brand' },
-  warn: { icon: AlertTriangle, box: 'bg-sun-soft', tone: 'text-[#7a5a00]' },
-  bad: { icon: AlertTriangle, box: 'bg-bad-soft', tone: 'text-bad' },
-  good: { icon: CheckCircle2, box: 'bg-good-soft', tone: 'text-good' },
-}
-
-export function Notice({ kind = 'info', children, action, className = '' }) {
-  const { icon: Icon, box, tone } = NOTICE[kind]
+/** Pick one of a few. */
+export function Choice({ label, options, value, onChange, className = '' }) {
   return (
-    <div role={kind === 'bad' ? 'alert' : undefined} className={`flex items-start gap-2.5 rounded-lg px-3.5 py-2.5 text-sm ${box} ${className}`}>
-      <Icon size={17} className={`mt-0.5 shrink-0 ${tone}`} aria-hidden />
-      <div className="min-w-0 flex-1">{children}</div>
-      {action}
+    <div role="radiogroup" aria-label={label} className={`flex rounded-[10px] border border-[#d9d9d6] bg-white p-[3px] ${className}`}>
+      {options.map((o) => (
+        <button
+          key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}
+          className="h-9.5 min-w-0 flex-1 truncate rounded-[7px] px-3 text-[15px] font-medium transition-colors duration-150 hover:bg-wash aria-checked:bg-ink aria-checked:text-white"
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   )
 }
 
-export function Loading({ children = 'Loading' }) {
+export function Notice({ kind = 'info', children, className = '' }) {
+  const look = kind === 'bad' ? 'bg-bad-soft text-bad' : 'bg-wash'
+  return <div role={kind === 'bad' ? 'alert' : 'status'} className={`rounded-[10px] px-4 py-3 text-[15px] ${look} ${className}`}>{children}</div>
+}
+
+export function Field({ label, hint, aside, children }) {
+  const id = useId()
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-24 text-muted">
-      <LoaderCircle className="animate-spin" aria-hidden /> {children}
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between text-sm">
+        <label htmlFor={id} className="font-medium">{label}</label>
+        {aside}
+      </div>
+      {children(id)}
+      {hint && <p className="mt-1.5 text-sm text-muted">{hint}</p>}
     </div>
   )
 }
 
-export function Badge({ children, tone = 'plain' }) {
-  const tones = {
-    plain: 'bg-plaster text-muted',
-    good: 'bg-good-soft text-good',
-    warn: 'bg-sun-soft text-[#6b5000]',
-  }
-  return <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>{children}</span>
-}
-
-export function Modal({ title, onClose, children, width = 'max-w-md' }) {
+export function Modal({ title, onClose, children, wide }) {
   const ref = useRef(null)
   const titleId = useId()
   useEffect(() => {
@@ -85,16 +77,15 @@ export function Modal({ title, onClose, children, width = 'max-w-md' }) {
   }, [])
   return (
     <dialog
-      ref={ref}
-      aria-labelledby={titleId}
+      ref={ref} aria-labelledby={titleId}
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onMouseDown={(e) => e.target === ref.current && onClose()}
-      className={`m-auto w-[calc(100%-2rem)] ${width} rounded-2xl p-0 text-ink shadow-2xl backdrop:bg-ink/70`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${wide ? 'max-w-3xl' : 'max-w-md'} appear overflow-y-auto rounded-[18px] p-0 text-ink backdrop:bg-ink/60`}
     >
-      <div className="p-6 sm:p-8">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-2xl">{title}</h2>
-          <IconButton icon={X} label="Close" onClick={onClose} className="-mt-1.5 -mr-2" />
+      <div className="p-6 sm:p-7">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <h2 id={titleId}>{title}</h2>
+          <IconButton icon={X} label="Close" onClick={onClose} className="-mt-2 -mr-2.5" />
         </div>
         {children}
       </div>
@@ -102,42 +93,30 @@ export function Modal({ title, onClose, children, width = 'max-w-md' }) {
   )
 }
 
-export function Field({ label, hint, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1 block text-sm font-medium">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-sm text-muted">{hint}</span>}
-    </label>
-  )
-}
-
 /** Number box that saves on Enter or when focus leaves, and only when the value changed. */
-export function NumberCell({ value, onCommit, label, min = 0, step = 'any', placeholder, className = 'w-24', disabled }) {
+export function NumberField({ value, onCommit, label, className = '', ...rest }) {
   const [draft, setDraft] = useState(null)
   const cancelled = useRef(false)
-  const shown = draft ?? (value ?? '')
   const commit = (e) => {
-    // Text the browser cannot read as a number reaches us as '', which must not count as clearing the cell
+    // Text the browser cannot read as a number reaches us as '', which must not count as clearing the box
     if (draft === null || cancelled.current || e.target.validity.badInput) { cancelled.current = false; setDraft(null); return }
     const next = draft === '' ? null : Number(draft)
     setDraft(null)
     if (next !== (value ?? null) && (next === null || Number.isFinite(next))) onCommit(next)
   }
   return (
-    <input
-      type="number" inputMode="decimal" aria-label={label} title={label} min={min} step={step} disabled={disabled}
-      placeholder={placeholder}
-      value={shown}
-      onFocus={(e) => e.target.select()}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') e.currentTarget.blur()
-        if (e.key === 'Escape') { cancelled.current = true; e.currentTarget.blur() }
-      }}
-      className={`field text-right ${className}`}
-    />
+    <label className="block min-w-0 text-sm">
+      <span className="mb-1.5 block truncate font-medium">{label}</span>
+      <input
+        type="number" inputMode="decimal" min={0} step="any" value={draft ?? value ?? ''}
+        onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') { cancelled.current = true; e.currentTarget.blur() }
+        }}
+        className={`field nums text-base ${className}`} {...rest}
+      />
+    </label>
   )
 }
 
@@ -150,28 +129,22 @@ export function ToastProvider({ children }) {
   const remove = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), [])
   const push = useCallback((kind, text, action) => {
     const id = ++toastId // not crypto.randomUUID: browsers only offer that on https and localhost
-    setToasts((t) => [...t.slice(-2), { id, kind, text, action }])
+    setToasts((t) => [...t.slice(-1), { id, kind, text, action }])
     setTimeout(() => remove(id), kind === 'bad' || action ? 8000 : 4000)
   }, [remove])
   const value = useMemo(() => ({
-    good: (text, action) => push('good', text, action),
+    say: (text, action) => push('info', text, action),
     bad: (error) => push('bad', error?.message ?? String(error)),
   }), [push])
   return (
     <ToastContext value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4 lg:right-auto lg:bottom-5 lg:left-0 lg:w-104 lg:pl-5">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[72px] z-50 flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto w-full max-w-md shadow-lg">
-            <Notice kind={t.kind} action={(
-              <span className="-my-1.5 flex items-center">
-                {t.action && <Button size="sm" variant="ghost" onClick={() => { t.action.run(); remove(t.id) }}>{t.action.label}</Button>}
-                <IconButton icon={X} label="Dismiss" onClick={() => remove(t.id)} />
-              </span>
-            )}
-            >
-              {t.text}
-            </Notice>
+          <div key={t.id} role={t.kind === 'bad' ? 'alert' : undefined} className={`appear pointer-events-auto flex max-w-lg items-center gap-1 rounded-[10px] py-1 pr-1 pl-4 text-[15px] text-white ${t.kind === 'bad' ? 'bg-bad' : 'bg-ink'}`}>
+            <span className="py-2">{t.text}</span>
+            {t.action && <button type="button" onClick={() => { t.action.run(); remove(t.id) }} className="h-10 rounded-lg px-3 font-semibold text-sun hover:bg-white/10">{t.action.label}</button>}
+            <IconButton icon={X} label="Dismiss" onClick={() => remove(t.id)} className="hover:bg-white/15 focus-visible:outline-white" />
           </div>
         ))}
       </div>

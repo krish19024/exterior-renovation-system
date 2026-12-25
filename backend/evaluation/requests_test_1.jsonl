@@ -1,0 +1,40 @@
+{"text": "Something contemporary for less than Rs 95,000 please", "look": "modern", "budget": 95000}
+{"text": "I'd like natural stone and timber, budget 1.4 lakh", "look": "warm", "budget": 140000, "wants": [["stone", null, null], ["wood", null, null]]}
+{"text": "Can you do it for less money?", "cheaper": true}
+{"text": "Make the front look like a grand villa", "look": "elegant"}
+{"text": "no wood anywhere, we have termites", "avoid": ["wood"]}
+{"text": "red brick pillars, everything else stays the same", "wants": [["brick", null, "pillar"]], "only_parts": ["pillar"]}
+{"text": "coastal colours, 70k max", "look": "coastal", "budget": 70000}
+{"text": "black railing and white walls", "wants": [[null, "charcoal", "railing"], [null, "white", "main_wall"]]}
+{"text": "old Gujarati pol house style, 1 lakh ke andar", "look": "traditional", "budget": 100000}
+{"text": "give me a sleek front with straight lines", "look": "modern"}
+{"text": "stone cladding on the pillar, don't touch the gate", "wants": [["stone", null, "pillar"]], "keep_parts": ["gate"]}
+{"text": "we only have fifty thousand", "budget": 50000}
+{"text": "cement finish like a factory building", "look": "industrial", "wants": [["concrete", null, null]]}
+{"text": "sasta aur sundar", "cheaper": true}
+{"text": "use paint only", "only_materials": ["paint"]}
+{"text": "earthy colours, brown wood by the entrance, under ₹1,10,000", "look": "warm", "budget": 110000, "wants": [["wood", "brown", "feature_wall"]]}
+{"text": "avoid bricks and louvres", "avoid": ["brick", "louvre"]}
+{"text": "like a resort in Goa", "look": "coastal"}
+{"text": "The parapet should be dark grey", "wants": [[null, "charcoal", "parapet"]]}
+{"text": "I hate tiles, and I can spend 85000", "avoid": ["tile"], "budget": 85000}
+{"text": "luxury look with glass railing within 2.5 lakh", "look": "elegant", "budget": 250000, "wants": [["glass", null, "railing"]]}
+{"text": "same thing but without stone", "avoid": ["stone"]}
+{"text": "temple town character, clay colours", "look": "traditional"}
+{"text": "tight budget, simple look", "look": "modern", "cheaper": true}
+{"text": "wooden louvres around the front door", "wants": [["louvre", null, "feature_wall"]]}
+{"text": "beige walls, white roof edge, steel railing", "wants": [[null, "beige", "main_wall"], [null, "white", "roof_edge"], ["steel", null, "railing"]]}
+{"text": "Make it warmer and more inviting", "look": "warm"}
+{"text": "bring the total under 65 thousand", "budget": 65000}
+{"text": "dark, tough, warehouse feeling with steel", "look": "industrial", "wants": [["steel", null, null]]}
+{"text": "keep the walls, change only the railing to glass", "keep_parts": ["main_wall"], "only_parts": ["railing"], "wants": [["glass", null, "railing"]]}
+{"text": "slate instead of sandstone on the column", "wants": [["slate", null, "pillar"]]}
+{"text": "3 storey house, elegant, 3 lakh", "look": "elegant", "budget": 300000}
+{"text": "balcony in wood, terrace wall in cream", "wants": [["wood", null, "balcony"], [null, "cream", "parapet"]]}
+{"text": "minimalist white house, maximum 1,25,000 rupees", "look": "modern", "budget": 125000, "wants": [[null, "white", "main_wall"]]}
+{"text": "mujhe traditional look chahiye, 80 hazar budget", "look": "traditional", "budget": 80000}
+{"text": "leave the pillars as they are", "keep_parts": ["pillar"]}
+{"text": "nothing fancy, just fresh paint for 30k", "only_materials": ["paint"], "budget": 30000}
+{"text": "I want it to feel like a mountain lodge", "look": "warm"}
+{"text": "green walls with a textured finish", "wants": [["texture", "green", "main_wall"]]}
+{"text": "What about something cheaper with fewer tiles", "cheaper": true}
