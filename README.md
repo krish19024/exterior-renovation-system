@@ -48,7 +48,7 @@ In the PDF, every size is labelled **User measured**, **Manual correction**, **R
 
 | | |
 | --- | --- |
-| ![First page](documentation/screenshots/01-home.png)<br>The first page tells the story of one house | ![Sections](documentation/screenshots/02-sections.png)<br>Sections, ready to correct |
+| ![First page](documentation/screenshots/01-home.png)<br>The first page, with the same house before and after | ![Sections](documentation/screenshots/02-sections.png)<br>Sections, ready to correct |
 | ![3D view](documentation/screenshots/04-3d.png)<br>3D view, made from the one photo | ![Assistant](documentation/screenshots/05-assistant.png)<br>"Modern look under ₹60,000, keep the railing" |
 | ![Compare](documentation/screenshots/06-compare.png)<br>Two designs side by side | ![Cost](documentation/screenshots/07-cost.png)<br>Every part with its cost |
 | ![Report](documentation/screenshots/08-report.png)<br>Before and after, with the summary for a contractor | ![How it works](documentation/screenshots/09-how-it-works.png)<br>How a price is made, and what we measured |
@@ -199,7 +199,7 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 | `frontend/` | React app and browser test |
 | `backend/` | API, calculations, rendering, AI, tests |
 | `sample_data/` | Four sample photos and one finished example: two redesigns, estimate, PDF |
-| `deploy/` | Files for a Hugging Face Space |
+| `deploy/` | Files for Modal, where the live backend runs, and for a Hugging Face Space |
 | `documentation/` | Diagrams, method, limitations, API, testing, [demo script](documentation/DEMO_SCRIPT.md), screenshots |
 
 ## Tests
