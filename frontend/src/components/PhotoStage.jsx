@@ -43,8 +43,8 @@ export function Outlines({ image, regions, look, onPick, onHover, className = ''
             if (!style && !onPick) return null
             const pick = onPick && {
               role: 'button', tabIndex: 0, 'aria-label': r.name,
-              onClick: () => onPick(r),
-              onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r) } },
+              onClick: (e) => onPick(r, e.shiftKey || e.ctrlKey || e.metaKey),
+              onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r, e.shiftKey) } },
               onPointerEnter: () => onHover?.(r), onPointerLeave: () => onHover?.(null),
               onFocus: () => onHover?.(r), onBlur: () => onHover?.(null),
             }
@@ -73,4 +73,4 @@ export function LabelAt({ image, polygon, children }) {
 }
 
 /** What is happening to the picture right now, in its top left corner. */
-export const StageTag = ({ children }) => <span role="status" className="tag appear absolute top-3 left-3 lg:top-6 lg:left-6">{children}</span>
+export const StageTag = ({ children, className = '' }) => <span role="status" className={`tag appear absolute top-3 left-3 lg:top-6 lg:left-6 ${className}`}>{children}</span>

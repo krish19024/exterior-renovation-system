@@ -23,7 +23,7 @@ from app.schemas.api import DesignCreate, DesignUpdate, ProjectCreate, ProjectUp
 from app.services import images, workflow
 from app.services.ai_redesign import RedesignFailed, provider
 from app.services.auth import current_user
-from app.services.limits import HOUR, MINUTE, ai_turn, check_paid, disk_space, throttle
+from app.services.limits import HOUR, MINUTE, ai_turn, check_paid, disk_space, render_turn, throttle
 from app.services.segmentation import MIN_BUILDING_SHARE, building_share
 
 router = APIRouter(prefix="/api/projects", tags=["Projects"])
@@ -192,7 +192,7 @@ def design_image(design_id: str, project: Project = Depends(owned_project)):
     "/{project_id}/redesign",
     tags=["Designs"],
     summary="Render the redesigned house",
-    dependencies=[throttle("render", 60, MINUTE)],
+    dependencies=[throttle("render", 60, MINUTE), render_turn],
 )
 def redesign(
     body: RedesignIn,

@@ -145,6 +145,26 @@ try {
     await page.waitForFunction((name) => [...document.querySelectorAll('aside [aria-pressed=true]')].some((b) => b.innerText.includes(name)), other)
     await saved()
   })
+  await step('one material for several parts', async () => {
+    const part = (name) => page.locator(`svg [role=button][aria-label^="${name}"]`)
+    await part('Pillar').click()
+    await part('Main wall').press('Shift+Enter') // the same as Shift-click, without aiming between the windows
+    await heading('2 parts').waitFor()
+    await page.locator('aside').getByRole('button', { name: /^Grey slate/ }).click()
+    await page.waitForFunction(() => [...document.querySelectorAll('aside [aria-pressed=true]')].some((b) => b.innerText.includes('Grey slate')))
+    await saved()
+    const p = await project()
+    const given = p.designs.find((d) => d.id === p.active_design_id).assignments
+    assert.equal(given.filter((a) => a.material_id === 'stone-slate').length, 2)
+    await button('Choose one part').click()
+  })
+  await step('see today and the new design together', async () => {
+    await page.getByRole('radio', { name: 'Slider' }).click()
+    await page.getByLabel('Move the line between today and the new design').press('ArrowRight')
+    await page.getByRole('radio', { name: /Side by side/ }).click()
+    await page.getByRole('img', { name: 'Your house today' }).waitFor()
+    await page.getByRole('radio', { name: 'Photo' }).click()
+  })
   await step('look at the house in 3D', async () => {
     await page.getByRole('radio', { name: '3D' }).click()
     const view = page.getByRole('application')
@@ -186,6 +206,15 @@ try {
     await changed(old)
     assert.ok(await total() > scaled)
   })
+  await step('type the size of a window', async () => {
+    await page.getByText(/^Sizes of \d+ other part/).click()
+    await button('Window').or(page.getByRole('button', { name: /^Window/ })).first().click()
+    const width = page.getByLabel('Width, ft').last() // the pillar is still open too
+    await width.fill('3.5')
+    await width.press('Enter')
+    await page.getByLabel('I measured this on site').waitFor()
+    assert.equal((await project()).regions.find((r) => r.type === 'window').measurement.width_ft, 3.5)
+  })
   await step('download the PDF', async () => {
     await button('Make the report').click()
     const get = button('Download the PDF')
@@ -206,6 +235,12 @@ try {
     await button('Keep this design').waitFor({ timeout: 60_000 })
     const panel = await page.locator('aside').innerText()
     assert.ok(!/tile/i.test(panel.split('How this was worked out')[0].replace(/no tiles/gi, '')), panel)
+  })
+  await step('delete a project from the list', async () => {
+    await page.goto(APP)
+    await page.getByRole('button', { name: /^Delete / }).first().click()
+    await button('Delete the project').click()
+    await heading('See it before you build it').waitFor()
   })
   await step('make an account, change the password and delete it', async () => {
     const [old, fresh] = ['purple wall 71', 'green gate 82']

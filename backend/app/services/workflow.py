@@ -16,6 +16,7 @@ from app.models import Assignment, Design, Estimate, Material, Project, Region
 from app.services import images
 from app.services.ai_redesign import build_prompt, redesign
 from app.services.cost import CostInput, calculate_costs
+from app.services.limits import drawing
 from app.services.masks import OPENINGS, REGION_TYPES, Shape, build_masks
 from app.services.measurement import (
     METHOD_LABELS,
@@ -223,23 +224,33 @@ def _stamp(design: Design) -> str:
     return f"{design.id}_{datetime.now(UTC):%H%M%S%f}"
 
 
+def _keep(db: Session, folder: Path, new: str | None, old: str | None) -> None:
+    """Commit a new picture and drop the old one. If the project was deleted meanwhile, the new one goes too."""
+    try:
+        db.commit()
+    except Exception:
+        images.remove(folder, new)
+        raise
+    images.remove(folder, old)
+
+
 def render_design(db: Session, project: Project, design: Design, mode: str) -> None:
     folder = get_settings().generated_dir
     photo, finishes, sig = photo_of(project), _finishes(design), signature(project, design)
     current = design.overlay_path and design.overlay_signature == sig and (folder / design.overlay_path).exists()
-    old = None
+    old = name = None
     if current:
         overlay = images.load_rgb(folder / design.overlay_path)
     else:
-        overlay = render_overlay(photo, shapes_of(project), finishes, scale_of(project))
+        with drawing:
+            overlay = render_overlay(photo, shapes_of(project), finishes, scale_of(project))
         old, name = design.overlay_path, f"{_stamp(design)}_overlay.jpg"
         images.save_rgb(overlay, folder / name)
         design.overlay_path, design.overlay_signature = name, sig
     design.shown = "overlay"
     design.rendered_at = datetime.now(UTC).replace(tzinfo=None)
     # Commit now: a failed or slow AI call must not lose the overlay or hold a database lock
-    db.commit()
-    images.remove(folder, old)
+    _keep(db, folder, name, old)
 
     if mode == "ai":
         masks = build_masks(shapes_of(project), project.image_width, project.image_height)
@@ -251,8 +262,7 @@ def render_design(db: Session, project: Project, design: Design, mode: str) -> N
         old, name = design.ai_path, f"{_stamp(design)}_ai.jpg"
         images.save_rgb(result, folder / name)
         design.ai_path, design.ai_signature, design.shown = name, sig, "ai"
-        db.commit()
-        images.remove(folder, old)
+        _keep(db, folder, name, old)
 
 
 def shown_image(design: Design) -> str | None:

@@ -204,4 +204,4 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 
 ## Tests
 
-194 backend tests pass. A browser test with 18 steps, from the first page to the downloaded PDF, passes on the live app too. Details and what was not tested: [TESTING.md](documentation/TESTING.md).
+213 backend tests pass. A browser test with 18 steps, from the first page to the downloaded PDF, passes on the live app too. Details and what was not tested: [TESTING.md](documentation/TESTING.md).

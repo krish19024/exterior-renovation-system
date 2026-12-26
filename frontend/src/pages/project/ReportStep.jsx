@@ -45,7 +45,7 @@ export default function ReportStep({ project, design, act, go }) {
 
   const { image } = project
   const s = estimate?.measurements.summary
-  const sizes = s ? [['Walls', s.wall_area, 'sq ft'], ['Balconies', s.balcony_area, 'sq ft'], ['Pillars', s.pillar_area, 'sq ft'], ['Railings', s.railing_length, 'ft']].filter(([, v]) => v > 0) : []
+  const sizes = s ? [['Walls', s.wall_area, 'sq ft'], ['Balconies', s.balcony_area, 'sq ft'], ['Pillars', s.pillar_area, 'sq ft'], ['Railings', s.railing_length, 'ft'], ['Stone, tiles and panels', estimate.cladding_area, 'sq ft']].filter(([, v]) => v > 0) : []
 
   return (
     <Workspace
@@ -67,6 +67,25 @@ export default function ReportStep({ project, design, act, go }) {
           {sizes.map(([k, v, unit]) => <div key={k} className="flex justify-between py-2.5"><dt className="text-muted">{k}</dt><dd className="font-semibold">{num(v)} {unit}</dd></div>)}
         </dl>
       )}
+      {estimate?.lines.length > 0 && (
+        <details className="text-[15px]">
+          <summary className="underlined flex h-11 items-center font-medium">Materials and quantities</summary>
+          <ul className="nums divide-y divide-line border-y border-line">
+            {estimate.lines.map((x) => (
+              <li key={x.assignment_id} className="py-2.5">
+                <p className="flex justify-between gap-3"><span className="min-w-0 font-medium">{x.region_name}</span><span className="font-semibold">{inr(x.total_cost)}</span></p>
+                <p className="text-muted">{x.material_name}</p>
+                <p className="text-sm text-muted">{num(x.measure)} {x.measure_unit}, buy {num(x.quantity.final)} {x.quantity.unit}</p>
+              </li>
+            ))}
+          </ul>
+          <h3 className="mt-5 mb-1.5 text-base leading-snug tracking-normal">Cost by kind</h3>
+          <ul className="nums divide-y divide-line border-y border-line">
+            {estimate.categories.map((c) => <li key={c.category} className="py-2.5"><p className="flex justify-between"><span>{c.category}</span><span className="font-semibold">{inr(c.total_cost)}</span></p><p className="text-sm text-muted">{inr(c.material_cost)} material, {inr(c.labour_cost)} labour</p></li>)}
+          </ul>
+        </details>
+      )}
+      {estimate?.warnings.map((w) => <Notice key={w}>{w}</Notice>)}
       <div className="text-[15px]">
         <h3 className="mb-1.5 text-base leading-snug tracking-normal">Ask the contractor to</h3>
         <ul className="space-y-1">

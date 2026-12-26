@@ -13,7 +13,7 @@ from reportlab.platypus import Paragraph
 
 from app.config import get_settings
 from app.main import app
-from app.services import ai_redesign
+from app.services import ai_redesign, limits, workflow
 from app.services.report import BODY, _text, inr
 
 
@@ -206,6 +206,22 @@ def test_overlay_is_exact_outside_regions():
     keep[194:507, 194:607] = False
     assert (out[keep] == photo[keep]).all()
     assert np.abs(out[250:450, 250:550].astype(int) - photo[250:450, 250:550]).mean() > 15
+
+
+def test_deleting_a_project_while_its_picture_is_made(client, furnished, monkeypatch):
+    folder, real = get_settings().generated_dir, workflow.render_overlay
+
+    def slow(*args):
+        picture = real(*args)
+        assert client.delete(f"/api/projects/{furnished['id']}").status_code == 204
+        return picture
+
+    monkeypatch.setattr(workflow, "render_overlay", slow)
+    design = furnished["active_design_id"]
+    r = client.post(f"/api/projects/{furnished['id']}/redesign", json={"design_id": design})
+    assert r.status_code == 404, r.text
+    assert not list(folder.glob(f"{design}*")), "no picture of a deleted project stays behind"
+    assert not limits._rendering, "the place in the queue is free again"
 
 
 def _use_provider(monkeypatch, handler, name="openai"):
@@ -501,7 +517,6 @@ def test_changes_at_the_same_moment(client, project):
 def test_limits_hold_at_the_same_moment(client, monkeypatch, jpg):
     from app.config import get_settings
     from app.routes import materials
-    from app.services import limits
 
     monkeypatch.setattr(limits, "MAX_GUEST_PROJECTS", 3)
     monkeypatch.setattr(materials, "MAX_MATERIALS", 3)

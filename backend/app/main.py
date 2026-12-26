@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 
 from app.config import APP_DIR, get_settings
 from app.database import Base, SessionLocal, engine
@@ -89,6 +90,13 @@ async def bad_value(_: Request, e: ValueError):
 async def changed_at_once(_: Request, e: IntegrityError):
     log.warning("Two changes at the same moment", exc_info=e)
     return JSONResponse({"detail": "Something else changed at the same moment. Try again."}, status_code=409)
+
+
+@app.exception_handler(StaleDataError)
+@app.exception_handler(ObjectDeletedError)
+async def deleted_meanwhile(_: Request, e: Exception):
+    log.info("Changed something that was deleted meanwhile: %s", type(e).__name__)
+    return JSONResponse({"detail": "This was deleted in the meantime."}, status_code=404)
 
 
 @app.exception_handler(RequestValidationError)

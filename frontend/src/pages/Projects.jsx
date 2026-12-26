@@ -1,12 +1,13 @@
-import { Plus } from 'lucide-react'
-import { useEffect } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useApp } from '../App.jsx'
 import SiteHeader from '../components/SiteHeader.jsx'
-import { buttonClass, Notice } from '../components/ui.jsx'
+import { Button, buttonClass, IconButton, Modal, Notice, useToast } from '../components/ui.jsx'
 import UploadCover from '../components/UploadCover.jsx'
-import { inr, plural, STEP_OF } from '../services/format.js'
+import { api } from '../services/api.js'
+import { date, inr, plural, STEP_OF } from '../services/format.js'
 import { useUpload } from '../services/upload.js'
 
 /** What is left to do, said as a sentence about the house. */
@@ -22,9 +23,37 @@ function state(p) {
   }
 }
 
+function DeleteProject({ project, onClose }) {
+  const { refresh } = useApp()
+  const toast = useToast()
+  const [busy, setBusy] = useState(null)
+  const remove = async () => {
+    setBusy('Deleting')
+    try {
+      await api.deleteProject(project.id)
+      toast.say(`${project.name} was deleted.`)
+      onClose()
+      await refresh()
+    } catch (e) {
+      toast.bad(e)
+      setBusy(null)
+    }
+  }
+  return (
+    <Modal title={`Delete ${project.name}?`} onClose={onClose}>
+      <p>The photo, sections, designs and estimates will be gone for good.</p>
+      <div className="mt-6 flex gap-2">
+        <Button busy={busy} onClick={remove} className="border-bad text-bad hover:border-bad hover:bg-bad-soft">Delete the project</Button>
+        <Button variant="quiet" onClick={onClose}>Keep it</Button>
+      </div>
+    </Modal>
+  )
+}
+
 export default function Projects() {
   const { user, projects, refresh, openProject } = useApp()
   const upload = useUpload({ onDone: (p) => openProject(`${p.id}/photo`) })
+  const [removing, setRemoving] = useState(null)
   const [first, ...rest] = projects
   const now = state(first)
 
@@ -50,14 +79,19 @@ export default function Projects() {
           )}
           <Link to={now.to} className={`${buttonClass('primary')} mt-7`}>{now.action}</Link>
           {first.status === 'report' && <Link to={`/projects/${first.id}/design`} className={`${buttonClass('quiet')} mt-1`}>Keep editing</Link>}
+          <p className="mt-2 flex items-center justify-between gap-3 text-[15px] text-muted">
+            Created {date(first.created_at)}
+            <IconButton icon={Trash2} label={`Delete ${first.name}`} onClick={() => setRemoving(first)} className="hover:bg-white hover:text-bad" />
+          </p>
           <ul className="mt-auto divide-y divide-line border-t border-line pt-0 max-lg:mt-10 lg:max-h-[21rem] lg:overflow-y-auto">
             {rest.map((p) => {
               const s = state(p)
               return (
                 <li key={p.id} className="flex items-center gap-3.5 py-4">
                   <span className="h-17 w-23 shrink-0 overflow-hidden rounded-[10px] bg-[#e4e3df]">{p.cover_url && <img src={p.cover_url} alt="" loading="lazy" className="size-full object-cover" />}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.name}</span><span className="nums block truncate text-[15px] text-muted">{s.next}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p.name}</span><span className="nums block truncate text-[15px] text-muted">{s.next}</span><span className="block truncate text-sm text-muted">Created {date(p.created_at)}</span></span>
                   <Link to={p.status === 'report' ? `/projects/${p.id}/design` : s.to} aria-label={`${p.status === 'report' ? 'Open' : 'Continue'} ${p.name}`} className={buttonClass()}>{p.status === 'report' ? 'Open' : 'Continue'}</Link>
+                  <IconButton icon={Trash2} label={`Delete ${p.name}`} onClick={() => setRemoving(p)} className="-ml-2 text-muted hover:bg-white hover:text-bad" />
                 </li>
               )
             })}
@@ -72,8 +106,9 @@ export default function Projects() {
         </div>
       </main>
       <p className="mt-auto px-4 pb-8 text-[15px] text-muted sm:px-6 lg:px-10">
-        {plural(projects.length, 'project')}. {user.guest ? <>Saved in this browser only. <Link to="/sign-in" state={{ create: true, from: '/' }} className="underlined">Create an account</Link> to open them anywhere.</> : 'Rename or delete a project from its own page.'}
+        {plural(projects.length, 'project')}. {user.guest ? <>Saved in this browser only. <Link to="/sign-in" state={{ create: true, from: '/' }} className="underlined">Create an account</Link> to open them anywhere.</> : 'Rename a project from its own page.'}
       </p>
+      {removing && <DeleteProject project={removing} onClose={() => setRemoving(null)} />}
     </div>
   )
 }

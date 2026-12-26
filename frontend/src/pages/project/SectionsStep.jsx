@@ -5,7 +5,7 @@ import PhotoCanvas from '../../components/PhotoCanvas.jsx'
 import { Button, Field, IconButton, Notice, useToast } from '../../components/ui.jsx'
 import Workspace from '../../components/Workspace.jsx'
 import { api } from '../../services/api.js'
-import { groupsOf, isOpening, partName, PARTS, plural } from '../../services/format.js'
+import { groupsOf, isOpening, partName, PARTS, plural, SOURCES } from '../../services/format.js'
 import { restoreSection } from '../../services/restore.js'
 
 const TOOLS = [
@@ -196,6 +196,7 @@ export default function SectionsStep({ project, act, go, finding, findSections }
             />
           )}
         </Field>
+        <p className="nums text-sm text-muted">{SOURCES[region.source]}{region.confidence != null && region.source !== 'manual' ? `, ${Math.round(region.confidence * 100)}% sure` : ''}</p>
         <Button onClick={() => setSelected(null)}>Done with this one</Button>
       </>
     )
@@ -234,6 +235,20 @@ export default function SectionsStep({ project, act, go, finding, findSections }
           {groups.map((g) => line(g.type, partName(g.type, g.regions.length), g.regions.length))}
           {openings.length > 0 && line('openings', 'Windows and doors', openings.length)}
         </ul>
+        <div>
+          <h3 className="text-base leading-snug tracking-normal">{shown === 'openings' ? 'Windows and doors' : partName(shown, 2)}, one by one</h3>
+          <ul aria-label="Open one section" className="mt-1.5 divide-y divide-line border-y border-line">
+            {regions.filter((r) => lit.includes(r.id)).map((r) => (
+              <li key={r.id}>
+                <button type="button" onClick={() => { pickTool('select'); setSelected(r.id) }} className="group flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left text-[15px]">
+                  <span className="min-w-0 truncate group-hover:underline">{r.name}</span>
+                  <span className="shrink-0 text-sm text-muted">{r.source === 'ai' && !r.confirmed ? 'Check this one' : SOURCES[r.source]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {finding !== 'busy' && finding?.notes.map((n) => <Notice key={n}>{n}</Notice>)}
         {openings.length > 0 && <p className="text-sm text-muted">Windows and doors stay as they are. Their area is taken off the walls.</p>}
         {!groups.length && <Notice>Mark at least one wall to go on. Magic select does it with one click.</Notice>}
         {findSections && <Button className="w-full" disabled={finding === 'busy'} onClick={find}>Find sections again</Button>}

@@ -31,6 +31,9 @@ export const PARTS = {
 }
 export const partName = (type, count = 1) => PARTS[type][count === 1 ? 0 : 1]
 
+/** Where an outline came from. */
+export const SOURCES = { ai: 'Suggested by AI', ai_click: 'Magic select', corrected: 'AI, corrected by you', manual: 'Drawn by you' }
+
 /** Surfaces that can take a material, grouped by kind. */
 export const groupsOf = (regions) => Object.keys(PARTS)
   .filter((type) => !isOpening(type))

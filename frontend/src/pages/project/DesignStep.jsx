@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useApp } from '../../App.jsx'
+import BeforeAfter from '../../components/BeforeAfter.jsx'
 import { LabelAt, Outlines, Picture, StageTag } from '../../components/PhotoStage.jsx'
 import { Button, buttonClass, Choice, Notice, useToast } from '../../components/ui.jsx'
 import Workspace from '../../components/Workspace.jsx'
@@ -12,6 +13,13 @@ import { useMaterials } from '../../services/materials.js'
 import { Answer, AnswerActions, AskBar, Looks } from './Assistant.jsx'
 import DesignTabs from './DesignTabs.jsx'
 import MaterialPanel from './MaterialPanel.jsx'
+
+const VIEWS = [
+  { value: 'photo', label: 'Photo' },
+  { value: 'slider', label: 'Slider' },
+  { value: 'both', label: <><span className="max-sm:hidden">Side by side</span><span className="sm:hidden">Both</span></> },
+  { value: '3d', label: '3D' },
+]
 
 const House3D = lazy(() => import('../../components/House3D.jsx'))
 
@@ -39,6 +47,7 @@ export default function DesignStep({ project, design, act, go }) {
   const given = useMemo(() => Object.fromEntries(design.assignments.map((a) => [a.region_id, a])), [design.assignments])
   const [picked, setPicked] = useState(null) // the part whose materials are open
   const [wide, setWide] = useState(null) // 'one' | 'all', until the user decides: all when they look alike now
+  const [several, setSeveral] = useState(null) // ids, while parts are chosen one by one
   const [hover, setHover] = useState(null)
   const [before, setBefore] = useState(false)
   const [view, setView] = useState('photo')
@@ -52,9 +61,19 @@ export default function DesignStep({ project, design, act, go }) {
   const empty = design.assignments.length === 0
   const part = surfaces.find((r) => r.id === picked) ?? (empty ? null : surfaces.find((r) => !given[r.id]) ?? surfaces.find((r) => r.type === 'pillar') ?? surfaces[0])
   const group = part ? surfaces.filter((r) => r.type === part.type) : []
-  const scope = group.length < 2 ? 'one' : wide ?? (group.every((r) => given[r.id]?.material_id === given[part.id]?.material_id && given[r.id]?.color === given[part.id]?.color) ? 'all' : 'one')
-  const active = new Set(answer || view === '3d' ? [] : scope === 'all' ? group.map((r) => r.id) : part ? [part.id] : [])
-  const open = (id) => { setPicked(id); setWide(null) }
+  const scope = several ? 'some' : group.length < 2 ? 'one' : wide ?? (group.every((r) => given[r.id]?.material_id === given[part.id]?.material_id && given[r.id]?.color === given[part.id]?.color) ? 'all' : 'one')
+  const active = new Set(answer || view !== 'photo' ? [] : several ? several : scope === 'all' ? group.map((r) => r.id) : part ? [part.id] : [])
+  const open = (id) => { setPicked(id); setWide(null); setSeveral(null) }
+  /** Add a part to the chosen ones or take it out. Railings take other materials than walls, so those two never mix. */
+  const toggle = (r) => {
+    const now = several ?? (part ? [part.id] : [])
+    if (part && (r.type === 'railing') !== (part.type === 'railing')) { open(r.id); return }
+    const next = now.includes(r.id) ? now.filter((id) => id !== r.id) : [...now, r.id]
+    if (!next.length) return
+    setSeveral(next)
+    if (!next.includes(part?.id)) setPicked(next[0])
+  }
+  const choose = (r, more) => { if (several || more) toggle(r); else open(r.id) }
 
   // Prices follow every change of material, rate, section or size
   const key = JSON.stringify([design.id, design.assignments, project.regions, project.calibration, project.storeys])
@@ -116,6 +135,7 @@ export default function DesignStep({ project, design, act, go }) {
   })
 
   const { image } = project
+  const comparing = !empty && (view === 'slider' || view === 'both') // needs a design to compare with
   const picture = empty ? image.url : design.image_url ?? image.url
   const named = hover ?? null
   const busy = thinking ? 'Working out your design' : rendering === 'ai' ? 'Making the photorealistic version. This can take three minutes.' : rendering || pending ? 'Updating the picture' : null
@@ -126,12 +146,23 @@ export default function DesignStep({ project, design, act, go }) {
         <Suspense fallback={<StageTag>Opening the 3D view</StageTag>}>
           <House3D before={image.url} after={picture} depth={api.depthUrl(project.id, image.url, project.regions)} ratio={image.width / image.height} showBefore={before} onFail={(text) => { setView('photo'); toast.bad(text) }} />
         </Suspense>
+      ) : comparing && view === 'slider' ? (
+        <div className="frame"><BeforeAfter key={design.id} before={image.url} after={picture} /></div>
+      ) : comparing ? (
+        <div className="absolute inset-x-3 inset-y-16 grid grid-cols-2 gap-2 lg:inset-x-6 lg:inset-y-20 lg:gap-4">
+          {[['Today', image.url], [design.name, picture]].map(([title, src], i) => (
+            <figure key={i} className="flex min-h-0 min-w-0 flex-col justify-center">
+              <img src={src} alt={i ? `Your house with ${title}` : 'Your house today'} className="min-h-0 w-full object-contain" />
+              <figcaption className="mt-2 truncate text-center text-[15px] font-medium">{title}</figcaption>
+            </figure>
+          ))}
+        </div>
       ) : (
         <div className="frame">
           <Picture src={picture} alt={empty ? 'Your house' : `Your house with ${design.name}`} />
           {before && <img src={image.url} alt="Your house before" className="absolute inset-0 size-full" />}
           <Outlines
-            image={image} regions={surfaces} className={before ? 'opacity-0' : ''} onHover={setHover} onPick={(r) => { if (answer) return; open(r.id) }}
+            image={image} regions={surfaces} className={before ? 'opacity-0' : ''} onHover={setHover} onPick={(r, more) => { if (!answer) choose(r, more) }}
             look={(r) => {
               if (pending?.ids.includes(r.id)) return { fill: pending.color, fillOpacity: 0.5, stroke: '#fff083', strokeWidth: 3 }
               if (active.has(r.id)) return { stroke: '#fff083', strokeWidth: 3 }
@@ -141,12 +172,12 @@ export default function DesignStep({ project, design, act, go }) {
           {named && !before && <LabelAt image={image} polygon={named.polygon}>{named.name}</LabelAt>}
         </div>
       )}
-      {busy && <StageTag>{busy}</StageTag>}
+      {busy && <StageTag className="max-sm:top-17">{busy}</StageTag>}
       <div className="absolute top-3 right-3 lg:top-6 lg:right-6">
-        <Choice label="View" value={view} onChange={setView} options={[{ value: 'photo', label: 'Photo' }, { value: '3d', label: '3D' }]} className="border-0 *:flex-none" />
+        <Choice label="View" value={view} onChange={setView} options={empty ? VIEWS.filter((v) => v.value === 'photo' || v.value === '3d') : VIEWS} className="border-0 *:flex-none" />
       </div>
       <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 *:pointer-events-auto lg:inset-x-6 lg:bottom-6">
-        {empty ? <span /> : <HoldToSee on={before} onChange={setBefore} />}
+        {empty || comparing ? comparing && view === 'slider' ? <span className="tag">Left: today</span> : <span /> : <HoldToSee on={before} onChange={setBefore} />}
         <AskBar className="mx-auto max-w-lg flex-1 max-lg:hidden" onAsk={ask} thinking={thinking} refusal={refusal} open={Boolean(answer)} onType={() => setRefusal(null)} />
         {project.designs.length > 1 ? <button type="button" className={buttonClass('onPhoto')} onClick={() => go('compare')}>Compare<span className="max-xl:hidden -ml-1.5">designs</span></button> : <span />}
       </div>
@@ -157,8 +188,8 @@ export default function DesignStep({ project, design, act, go }) {
     <div className="space-y-3 border-b border-line px-4 py-3 lg:hidden">
       <AskBar onAsk={ask} thinking={thinking} refusal={refusal} open={Boolean(answer)} onType={() => setRefusal(null)} />
       {!answer && (
-        <div role="radiogroup" aria-label="Part of the house" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4">
-          {surfaces.map((r) => <button key={r.id} type="button" role="radio" aria-checked={part?.id === r.id} onClick={() => open(r.id)} className="h-11 shrink-0 rounded-[10px] border border-edge px-3.5 text-[15px] aria-checked:border-sun aria-checked:bg-sun aria-checked:font-semibold">{r.name}</button>)}
+        <div role={several ? 'group' : 'radiogroup'} aria-label="Part of the house" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4">
+          {surfaces.map((r) => <button key={r.id} type="button" role={several ? 'checkbox' : 'radio'} aria-checked={several ? several.includes(r.id) : part?.id === r.id} onClick={() => choose(r)} className="h-11 shrink-0 rounded-[10px] border border-edge px-3.5 text-[15px] aria-checked:border-sun aria-checked:bg-sun aria-checked:font-semibold">{r.name}</button>)}
         </div>
       )}
     </div>
@@ -171,7 +202,7 @@ export default function DesignStep({ project, design, act, go }) {
   else if (!materials) panel = <><div className="skeleton h-8 w-2/3" /><div className="grid grid-cols-2 gap-3">{[1, 2, 3, 4, 5, 6].map((n) => <div key={n} className="skeleton h-22" />)}</div></>
   else {
     panel = (
-      <MaterialPanel key={part.id} project={project} design={design} materials={materials} prices={prices} part={part} scope={scope} onScope={setWide} act={act} pending={pending} setPending={setPending} />
+      <MaterialPanel key={part.id} project={project} design={design} materials={materials} prices={prices} part={part} scope={scope} onScope={setWide} several={several} onSeveral={() => { setSeveral(several ? null : [part.id]); setView('photo') }} act={act} pending={pending} setPending={setPending} />
     )
   }
 

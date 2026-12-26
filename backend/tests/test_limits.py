@@ -1,16 +1,22 @@
 """Protection against heavy use: attempts, body sizes, quotas, the AI queue and Windows network paths."""
 
+import asyncio
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
-from conftest import rect
+from conftest import encode, house_image, rect
 from fastapi.testclient import TestClient
+from PIL import Image
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import main
 from app.main import app
-from app.services import limits, segmentation
+from app.routes import materials
+from app.services import images, limits, segmentation, workflow
 
 LOGIN = {"email": "limits@example.com", "password": "correct horse"}
 
@@ -99,8 +105,6 @@ async def _seen_address(trusted: str, forwarded: str) -> str:
 
 @pytest.mark.parametrize("file", ["Dockerfile", "deploy/huggingface/Dockerfile"])
 def test_an_invented_address_is_not_believed(file):
-    import asyncio
-
     text = (main.APP_DIR.parent.parent / file).read_text(encoding="utf-8")
     trusted = next(line.split("=", 1)[1] for line in text.splitlines() if line.startswith("ENV FORWARDED_ALLOW_IPS="))
     # The visitor sends 1.2.3.4, and the proxy adds the real address behind it
@@ -213,6 +217,137 @@ def test_uploads_stop_before_the_disk_is_full(client, jpg, monkeypatch):
     monkeypatch.setattr(limits.shutil, "disk_usage", lambda _: SimpleNamespace(free=1))
     r = client.post("/api/projects/upload", files={"file": ("house.jpg", jpg, "image/jpeg")})
     assert r.status_code == 507
+
+
+# --- Large photos --------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("fmt, mode", [("PNG", "RGB"), ("PNG", "RGBA"), ("PNG", "L"), ("JPEG", "RGB")])
+@pytest.mark.parametrize("turned", [None, 6, "text"])
+def test_a_very_large_photo_gives_the_same_picture(monkeypatch, fmt, mode, turned):
+    exif = Image.Exif()
+    if turned == 6:
+        exif[0x0112] = turned
+    elif turned:  # a damaged tag: text where a number belongs
+        exif = b"Exif\0\0II*\0\x08\0\0\0\x01\0\x12\x01\x02\0\x03\0\0\0ab\0\0\0\0\0\0"
+    photo = encode(house_image((2401, 1801)).convert(mode), fmt, exif=exif)
+    monkeypatch.setattr(images.get_settings(), "working_max_side", 800)
+    normal, size = images._working_copy(photo)
+    monkeypatch.setattr(images, "_HALVE_ABOVE", 4_000_000)
+    large, large_size = images._working_copy(photo)
+    assert size == large_size == ((1801, 2401) if turned == 6 else (2401, 1801))
+    assert abs(normal.width - large.width) <= 2 and abs(normal.height - large.height) <= 2
+    a, b = (np.asarray(i.resize((300, 300), Image.Resampling.BOX)).astype(int) for i in (normal, large))
+    assert abs(a - b).mean() < 2
+
+
+def test_photos_are_unpacked_one_at_a_time(monkeypatch, jpg):
+    inside, most = [], []
+    real = images._working_copy
+
+    def watched(data):
+        inside.append(1)
+        most.append(len(inside))
+        time.sleep(0.02)
+        try:
+            return real(data)
+        finally:
+            inside.pop()
+
+    monkeypatch.setattr(images, "_working_copy", watched)
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda n: images.validate_and_store(jpg, f"parallel{n}"), range(6)))
+    assert most == [1] * 6
+
+
+# --- Pictures, reports and textures ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("what", ["picture", "report"])
+def test_a_full_picture_queue_answers_at_once_and_recovers(client, furnished, monkeypatch, what):
+    monkeypatch.setattr(limits, "MAX_RENDERS_EACH", 1)
+    started, finish, real = threading.Event(), threading.Event(), workflow.render_overlay
+
+    def slow(*a):
+        started.set()
+        finish.wait(20)
+        return real(*a)
+
+    monkeypatch.setattr(workflow, "render_overlay", slow)
+    url = f"/api/projects/{furnished['id']}"
+    body = {"design_id": furnished["active_design_id"]}
+    ask = {
+        "picture": lambda: client.post(f"{url}/redesign", json=body).status_code,
+        "report": lambda: client.get(f"{url}/report").status_code,
+    }
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(ask["picture"])
+        try:
+            assert started.wait(20)
+            assert ask[what]() == 503
+            # Another visitor still gets a place
+            other = TestClient(app)
+            other.post("/api/auth/guest")
+            assert other.post("/api/projects/missing/redesign", json=body).status_code == 404
+        finally:
+            finish.set()
+        assert first.result() == 200
+    assert ask[what]() == 200
+    assert not limits._rendering
+
+
+def test_only_two_pictures_are_drawn_at_the_same_time(client, furnished, monkeypatch):
+    now, most, guard, real = [], [], threading.Lock(), workflow.render_overlay
+
+    def watched(*a):
+        with guard:
+            now.append(1)
+            most.append(len(now))
+        time.sleep(0.2)
+        try:
+            return real(*a)
+        finally:
+            with guard:
+                now.pop()
+
+    monkeypatch.setattr(workflow, "render_overlay", watched)
+    url = f"/api/projects/{furnished['id']}"
+    designs = [furnished["active_design_id"]]
+    for _ in range(2):
+        p = client.post(f"{url}/designs", json={"copy_from": designs[0]}).json()
+        designs.append(p["active_design_id"])
+    with ThreadPoolExecutor(3) as pool:
+        r = list(pool.map(lambda d: client.post(f"{url}/redesign", json={"design_id": d}).status_code, designs))
+    assert r == [200] * 3 and len(most) == 3 and max(most) == 2
+
+
+def test_textures_need_a_session_and_are_limited(server, client):
+    url = "/api/materials/textures/flat?color=c0ffee"
+    assert TestClient(app).get(url).status_code == 401
+    r = client.get(url)
+    assert r.status_code == 200 and r.headers["cache-control"].startswith("private")
+    assert [client.get(url).status_code for _ in range(240)] == [200] * 239 + [429]
+
+
+def test_textures_are_drawn_one_at_a_time(monkeypatch):
+    now, most = [], []
+
+    def watched(*_):
+        now.append(1)
+        most.append(len(now))
+        time.sleep(0.02)
+        now.pop()
+        return b"x"
+
+    monkeypatch.setattr(materials, "_swatch", watched)
+    monkeypatch.setattr(materials, "_one_texture", asyncio.Semaphore(1))
+
+    async def many():
+        db = SimpleNamespace(rollback=lambda: None)
+        await asyncio.gather(*(materials.texture("flat", "ffffff", 1, 1, db) for _ in range(8)))
+
+    asyncio.run(many())
+    assert most == [1] * 8
 
 
 # --- Windows network paths -------------------------------------------------------------------------------------------

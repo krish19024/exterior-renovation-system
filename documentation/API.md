@@ -52,7 +52,7 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | --- | --- | --- |
 | `GET` | `/api/materials` | Catalogue and your own materials. Filter with `?category=` |
 | `POST` | `/api/materials` | Add your own material |
-| `GET` | `/api/materials/textures/{kind}` | Texture preview |
+| `GET` | `/api/materials/textures/{kind}` | Texture preview, needs a session |
 | `GET` | `/api/materials/{material_id}` | Get Material |
 | `PUT` | `/api/materials/{material_id}` | Edit your own material. Saved estimates keep their old rates |
 | `DELETE` | `/api/materials/{material_id}` | Delete Material |

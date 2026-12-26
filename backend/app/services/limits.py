@@ -12,6 +12,7 @@ import threading
 import time
 from collections import Counter, deque
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 from fastapi import Depends, HTTPException, Request
 
@@ -26,6 +27,8 @@ MAX_GUEST_PROJECTS, MAX_PROJECTS, MAX_MATERIALS = 20, 50, 100
 MIN_FREE_DISK = 500 * 1024 * 1024
 # AI models run one after another, so a longer queue only means longer waiting for everybody
 MAX_AI_REQUESTS, MAX_AI_REQUESTS_EACH = 8, 3
+# Pictures and reports have a queue of their own, so they do not wait behind the AI models
+MAX_RENDERS, MAX_RENDERS_EACH = 6, 3
 
 
 class Limiter:
@@ -128,26 +131,42 @@ def login_worked(request: Request, email: str) -> None:
 # --- Heavy work ------------------------------------------------------------------------------------------------
 
 _working: Counter[str] = Counter()
+_rendering: Counter[str] = Counter()
 _working_lock = threading.Lock()
+# Of the pictures and reports in the queue, this many are made at the same time
+drawing = threading.BoundedSemaphore(2)
 
 
-def _ai_turn(user: User = Depends(current_user)) -> Iterator[None]:
-    """A place in the short queue for the AI models. A full queue answers at once instead of piling up."""
+@contextmanager
+def _place(queue: Counter[str], user: User, most: int, each: int) -> Iterator[None]:
+    """A place in a short queue. A full queue answers at once instead of piling up."""
+    key = user.id  # read now: after a failed commit the user can no longer be read
     with _working_lock:
-        if _working.total() >= MAX_AI_REQUESTS or _working[user.id] >= MAX_AI_REQUESTS_EACH:
+        if queue.total() >= most or queue[key] >= each:
             raise HTTPException(503, "The server is busy right now. Try again in a minute.", {"Retry-After": "30"})
-        _working[user.id] += 1
+        queue[key] += 1
     try:
         yield
     finally:
         with _working_lock:
-            _working[user.id] -= 1
-            if not _working[user.id]:
-                del _working[user.id]
+            queue[key] -= 1
+            if not queue[key]:
+                del queue[key]
+
+
+def _ai_turn(user: User = Depends(current_user)) -> Iterator[None]:
+    with _place(_working, user, MAX_AI_REQUESTS, MAX_AI_REQUESTS_EACH):
+        yield
+
+
+def _render_turn(user: User = Depends(current_user)) -> Iterator[None]:
+    with _place(_rendering, user, MAX_RENDERS, MAX_RENDERS_EACH):
+        yield
 
 
 # "function" gives the place back when the work is done, not when a slow visitor has downloaded the answer
 ai_turn = Depends(_ai_turn, scope="function")
+render_turn = Depends(_render_turn, scope="function")
 
 
 def _disk_space() -> None:

@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react'
 import { Outlines, Picture, StageTag } from '../../components/PhotoStage.jsx'
 import { Button, Choice, Field, Modal, Notice } from '../../components/ui.jsx'
 import Workspace from '../../components/Workspace.jsx'
+import { useApp } from '../../App.jsx'
 import { api } from '../../services/api.js'
 import { plural } from '../../services/format.js'
 import { useUpload } from '../../services/upload.js'
 
-const FLOORS = [1, 2, 3, 4].map((n) => ({ value: n, label: n === 4 ? '4+' : String(n) }))
+const FLOORS = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))
 
 export default function PhotoStep({ project, act, go, finding, findSections }) {
+  const { max_mb: maxMb, min_width: minWidth, min_height: minHeight } = useApp().caps.upload
   const { image, regions } = project
   const quality = image?.quality
   const [name, setName] = useState(project.name)
@@ -60,7 +62,7 @@ export default function PhotoStep({ project, act, go, finding, findSections }) {
       <div>
         <h2>{!image ? 'Add a photo' : quality.warnings.length ? 'This photo will work' : 'Good photo'}</h2>
         {image && !quality.warnings.length && <p className="mt-2 text-muted">Light, focus and size are fine. Location data is removed.</p>}
-        {!image && <p className="mt-2 text-muted">Stand in front, fit the whole house in, and take it in daylight.</p>}
+        {!image && <p className="mt-2 text-muted">Stand in front, fit the whole house in, and take it in daylight. JPG or PNG, up to {maxMb} MB, at least {minWidth} by {minHeight} pixels.</p>}
       </div>
       {upload.error && (
         <Notice kind="bad">
@@ -79,9 +81,24 @@ export default function PhotoStep({ project, act, go, finding, findSections }) {
       </Field>
       <div>
         <p className="mb-1.5 text-sm font-medium">Floors in this photo</p>
-        <Choice label="Floors in this photo" options={FLOORS} value={Math.min(project.storeys, 4)} onChange={(storeys) => act(() => api.updateProject(project.id, { storeys }))} />
+        <Choice label="Floors in this photo" options={FLOORS} value={project.storeys} onChange={(storeys) => act(() => api.updateProject(project.id, { storeys }))} />
         <p className="mt-1.5 text-sm text-muted">Used to guess sizes until you measure.</p>
       </div>
+      {image && (
+        <details className="border-t border-line pt-1 text-[15px]">
+          <summary className="underlined flex h-11 items-center text-muted hover:text-ink">Photo size and tips</summary>
+          <dl className="nums grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+            {quality.original_width && <><dt className="text-muted">Your photo</dt><dd>{quality.original_width} x {quality.original_height} px</dd></>}
+            <dt className="text-muted">Used here</dt><dd>{image.width} x {image.height} px</dd>
+          </dl>
+          <ul className="mt-3 list-disc space-y-1 pb-2 pl-5 text-muted">
+            <li>Stand straight in front, not at a steep angle.</li>
+            <li>Fit the whole front of the house in.</li>
+            <li>Take it in daylight, with the sun behind you.</li>
+            <li>Move vehicles and clothes lines out of view.</li>
+          </ul>
+        </details>
+      )}
       {upload.asking && (
         <Modal title="Use the new photo?" onClose={upload.clear}>
           <p>The sections, materials and prices you have now belong to the old photo and will be cleared.</p>

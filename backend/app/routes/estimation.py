@@ -13,7 +13,7 @@ from app.schemas.api import AssignmentIn, AssignmentUpdate, CalcIn, EstimateIn, 
 from app.services import workflow
 from app.services.auth import current_user
 from app.services.cost import CostInput, calculate_costs
-from app.services.limits import MINUTE, throttle
+from app.services.limits import MINUTE, drawing, render_turn, throttle
 from app.services.measurement import CalibrationError, scale_from_calibration
 from app.services.report import build_report
 
@@ -155,7 +155,7 @@ def calculate(body: CalcIn, _: User = Depends(current_user)):
     tags=["Report"],
     summary="Download the PDF report",
     response_class=FileResponse,
-    dependencies=[throttle("report", 10, MINUTE)],
+    dependencies=[throttle("report", 10, MINUTE), render_turn],
 )
 def report(design_id: str | None = None, project: Project = Depends(with_photo), db: Session = Depends(get_db)):
     design = find_design(project, design_id)
@@ -168,8 +168,8 @@ def report(design_id: str | None = None, project: Project = Depends(with_photo),
     s = get_settings()
     s.reports_dir.mkdir(parents=True, exist_ok=True)
     path = s.reports_dir / f"{project.id}_{design.id}.pdf"
-    path.write_bytes(
-        build_report(
+    with drawing:
+        pdf = build_report(
             app_name=s.app_name,
             project=project,
             design=design,
@@ -177,7 +177,7 @@ def report(design_id: str | None = None, project: Project = Depends(with_photo),
             original=s.uploads_dir / project.working_path,
             redesigned=s.generated_dir / workflow.shown_image(design),
         )
-    )
+    path.write_bytes(pdf)
     slug = re.sub(r"[^A-Za-z0-9]+", "-", project.name).strip("-").lower() or "project"
     return FileResponse(
         path,

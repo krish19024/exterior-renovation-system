@@ -25,7 +25,7 @@ function Sum({ line }) {
   return <p className="nums text-[15px]">{formula}. Material {exact(line.material_cost)} + labour {exact(line.labour_cost)}.</p>
 }
 
-/** Sizes and rates of one part. Everything typed here goes straight into the total. */
+/** Sizes and rates of one part. Without a cost line, as for windows, only its size. Everything typed here goes straight into the total. */
 function PartEditor({ line, row, edited, onSize, onRate }) {
   const railing = row.type === 'railing'
   const size = (patch) => {
@@ -45,14 +45,16 @@ function PartEditor({ line, row, edited, onSize, onRate }) {
             <select value={row.exposed_sides} onChange={(e) => size({ exposed_sides: Number(e.target.value) })} className="field text-base">{[1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select>
           </label>
         )}
-        <NumberField label={`Material, ₹/${line.rate_unit}`} value={line.material_rate} onCommit={rate('material_rate')} />
-        <NumberField label={`Labour, ₹/${line.measure_unit}`} value={line.labour_rate} onCommit={rate('labour_rate')} />
+        {line && <NumberField label={`Material, ₹/${line.rate_unit}`} value={line.material_rate} onCommit={rate('material_rate')} />}
+        {line && <NumberField label={`Labour, ₹/${line.measure_unit}`} value={line.labour_rate} onCommit={rate('labour_rate')} />}
+        {!line && DEEP.includes(row.type) && <NumberField label="Side depth, ft" value={row.depth_ft} onCommit={(v) => size({ depth_ft: v })} />}
       </div>
-      <Sum line={line} />
+      {line && <Sum line={line} />}
+      <p className="text-sm text-muted">How it was measured: <span className="font-medium text-ink">{row.method_label}</span>. {row.note}.</p>
       {(row.openings_area > 0 || row.overlap_area > 0) && !railing && (
         <p className="nums text-sm text-muted">Already taken off: {[row.openings_area > 0 && `${num(row.openings_area)} sq ft of windows and doors`, row.overlap_area > 0 && `${num(row.overlap_area)} sq ft behind other parts`].filter(Boolean).join(', ')}.</p>
       )}
-      <details>
+      {line && <details>
         <summary className="underlined inline-flex h-10 items-center text-sm text-muted hover:text-ink">Wastage{line.calc_type === 'paint' ? ', coats and coverage' : line.calc_type === 'tile' ? ' and tile size' : ''}{DEEP.includes(row.type) ? ', side depth' : ''}</summary>
         <div className={`${grid} pt-1`}>
           <NumberField label="Wastage, %" max={100} value={line.wastage_pct} onCommit={rate('wastage_pct')} />
@@ -62,7 +64,7 @@ function PartEditor({ line, row, edited, onSize, onRate }) {
           {line.calc_type === 'tile' && <NumberField label="Tile height, ft" value={line.tile_height_ft} onCommit={rate('tile_height_ft')} />}
           {DEEP.includes(row.type) && <NumberField label="Side depth, ft" value={row.depth_ft} onCommit={(v) => size({ depth_ft: v })} />}
         </div>
-      </details>
+      </details>}
       {(typed || edited) && (
         <div className="flex flex-wrap items-center gap-x-6 text-sm">
           {typed && <label className="flex min-h-10 items-center gap-2.5"><input type="checkbox" className="size-5 accent-ink" checked={Boolean(row.manual.on_site)} onChange={(e) => size({ on_site: e.target.checked })} />I measured this on site</label>}
@@ -81,10 +83,32 @@ function Bars({ categories }) {
       {list.map((c) => (
         <li key={c.category}>
           <p className="nums flex justify-between"><span>{c.category}</span><span className="font-semibold">{inr(c.total_cost)}</span></p>
+          <p className="nums text-sm text-muted">{inr(c.material_cost)} material, {inr(c.labour_cost)} labour</p>
           <span aria-hidden className="mt-1.5 block h-2.5 rounded-full bg-ink transition-[width] duration-500 ease-out" style={{ width: `${Math.max(2, (c.total_cost / (list[0].total_cost || 1)) * 100)}%` }} />
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Parts that cost nothing here but still have a size: windows and doors, and parts that stay as they are. */
+function OtherSizes({ rows, onSize }) {
+  const [open, setOpen] = useState(null)
+  return (
+    <details className="mt-6 border-t border-line pt-1">
+      <summary className="underlined flex min-h-11 items-center text-[15px] text-muted hover:text-ink">Sizes of {plural(rows.length, 'other part')}, such as windows and doors</summary>
+      <ul className="divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.region_id}>
+            <button type="button" aria-expanded={open === r.region_id} onClick={() => setOpen(open === r.region_id ? null : r.region_id)} className="group flex min-h-12 w-full items-center justify-between gap-4 py-2.5 text-left">
+              <span className="min-w-0 truncate font-medium group-hover:underline">{r.name}</span>
+              <span className="nums shrink-0 text-[15px] text-muted">{r.type === 'railing' ? `${num(r.length_ft)} ft` : `${num(r.net_area)} sq ft`}</span>
+            </button>
+            {open === r.region_id && <PartEditor row={r} onSize={onSize} />}
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -133,6 +157,8 @@ export default function CostStep({ project, design, act, go }) {
   const ready = estimate?.design_id === design.id
   const lines = ready ? [...estimate.lines].sort((a, b) => order.indexOf(a.assignment_id) - order.indexOf(b.assignment_id)) : []
   const rows = ready ? Object.fromEntries(estimate.measurements.regions.map((r) => [r.region_id, r])) : {}
+  const costed = new Set(lines.map((x) => x.region_id))
+  const others = ready ? estimate.measurements.regions.filter((r) => !costed.has(r.region_id)) : []
   const [title, note] = ready ? scaleWords(project.calibration, estimate.measurements.scale) : []
   const toggle = (id) => { if (open === id) { setOpen(null); sort(estimate) } else setOpen(id) }
 
@@ -201,8 +227,10 @@ export default function CostStep({ project, design, act, go }) {
           {ready && estimate.regions_without_material.length > 0 && (
             <p className="mt-4 text-[15px] text-muted">Not counted, because they stay as they are: {estimate.regions_without_material.join(', ')}.</p>
           )}
+          {ready && others.length > 0 && <OtherSizes rows={others} onSize={saveSize} />}
+          {ready && estimate.warnings.map((w) => <Notice key={w} className="mt-3">{w}</Notice>)}
+          {ready && lines.length > 0 && <div className="mt-8 lg:hidden"><h2 className="mb-4 text-base leading-snug tracking-normal">Cost by kind</h2><Bars categories={estimate.categories} /></div>}
           {ready && <NotIncluded className="mt-8 lg:hidden" />}
-          {ready && estimate.warnings.filter((w) => w.includes('no visible area')).map((w) => <Notice key={w} className="mt-3">{w}</Notice>)}
         </div>
         <div className="flex items-center justify-between gap-4 bg-white px-4 py-3 max-lg:sticky max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-line sm:px-6 lg:px-10 lg:pb-5">
           <Button variant="quiet" className="-ml-3" onClick={() => go('design')}>Back<span className="-ml-1.5 max-sm:hidden">to design</span></Button>

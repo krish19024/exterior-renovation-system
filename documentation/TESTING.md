@@ -8,11 +8,11 @@ Results from 26 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft 
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 194 passed in about 90 s |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 213 passed in about 90 s |
 | Python lint | `.venv\Scripts\ruff check app tests tools` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |
-| Full workflow in a browser | `npm run e2e`, with the app running | 18 of 18 steps, no browser errors |
+| Full workflow in a browser | `npm run e2e`, with the app running | 22 of 22 steps, no browser errors |
 
 Install the test tools first: `.venv\Scripts\python -m pip install -r requirements-dev.txt`.
 
