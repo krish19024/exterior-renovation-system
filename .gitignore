@@ -24,3 +24,4 @@ backend/models_cache/
 # Frontend
 node_modules/
 frontend/dist/
+frontend/e2e/failed.png

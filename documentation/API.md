@@ -1,6 +1,6 @@
 # API summary
 
-Base URL: `http://127.0.0.1:8000`. Request and response schemas are at `/docs` while the server runs.
+Base URL: `http://127.0.0.1:8000`. Request and response schemas are at `/docs` while the server runs. The containers switch that page off. Set `API_DOCS=true` to show it.
 
 The browser gets a session cookie from `/api/auth/guest`, `/register` or `/login`. Project routes need it. Another user's project returns 404.
 
@@ -15,6 +15,9 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `POST` | `/api/auth/login` | Sign in. Projects made as a guest move into the account |
 | `POST` | `/api/auth/logout` | Sign out |
 | `GET` | `/api/auth/me` | Current user, or null |
+| `PUT` | `/api/auth/password` | Change the password. Other devices are signed out |
+| `POST` | `/api/auth/logout-others` | Sign out on every other device |
+| `POST` | `/api/auth/delete-account` | Delete the user and everything they stored |
 
 ## Projects and photo
 
@@ -27,6 +30,8 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `PUT` | `/api/projects/{id}` | Change name, notes, floors or active design |
 | `DELETE` | `/api/projects/{id}` | Delete the project and its files |
 | `GET` | `/api/projects/{id}/image` | The photo, only for its owner |
+| `POST` | `/api/projects/sample` | Open the finished sample house |
+| `GET` | `/api/projects/{id}/depth` | Relative depth as a PNG, for the 3D view |
 
 ## Sections
 
@@ -47,7 +52,7 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | --- | --- | --- |
 | `GET` | `/api/materials` | Catalogue and your own materials. Filter with `?category=` |
 | `POST` | `/api/materials` | Add your own material |
-| `GET` | `/api/materials/textures/{kind}` | Texture preview |
+| `GET` | `/api/materials/textures/{kind}` | Texture preview, needs a session |
 | `GET` | `/api/materials/{material_id}` | Get Material |
 | `PUT` | `/api/materials/{material_id}` | Edit your own material. Saved estimates keep their old rates |
 | `DELETE` | `/api/materials/{material_id}` | Delete Material |
@@ -60,6 +65,8 @@ Errors return `{"detail": "message"}`. Photo errors return `{"detail": {"code", 
 | `PUT` | `/api/projects/{id}/designs/{design_id}` | Update Design |
 | `DELETE` | `/api/projects/{id}/designs/{design_id}` | Delete Design |
 | `GET` | `/api/projects/{id}/designs/{design_id}/image` | Design Image |
+| `POST` | `/api/projects/{id}/assistant` | Describe a look or a budget, get a design |
+| `GET` | `/api/projects/{id}/prices` | What every material costs on every section |
 | `POST` | `/api/projects/{id}/redesign` | Render the redesigned house |
 | `GET` | `/api/projects/{id}/assignments` | List Assignments |
 | `POST` | `/api/projects/{id}/assignments` | Apply a material to regions |

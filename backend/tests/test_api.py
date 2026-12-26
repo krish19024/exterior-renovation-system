@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import numpy as np
 import pytest
-from conftest import encode, house_image, rect
+from conftest import assign, encode, house_image, rect, region
 from fastapi.testclient import TestClient
 from PIL import Image, ImageFilter
 from pypdf import PdfReader
@@ -13,34 +13,12 @@ from reportlab.platypus import Paragraph
 
 from app.config import get_settings
 from app.main import app
-from app.services import ai_redesign
+from app.services import ai_redesign, limits, workflow
 from app.services.report import BODY, _text, inr
 
 
 def upload(client, data, name="house.jpg", **form):
     return client.post("/api/projects/upload", files={"file": (name, data, "image/jpeg")}, data=form)
-
-
-def region(p, type_):
-    return next(r for r in p["regions"] if r["type"] == type_)
-
-
-def assign(client, p, type_, material, **kw):
-    body = {"design_id": p["active_design_id"], "region_ids": [region(p, type_)["id"]], "material_id": material, **kw}
-    return client.post(f"/api/projects/{p['id']}/assignments", json=body)
-
-
-@pytest.fixture
-def furnished(client, ready):
-    for type_, material in [
-        ("main_wall", "paint-weatherproof"),
-        ("balcony", "stone-ledge"),
-        ("pillar", "tile-stone-look"),
-        ("railing", "railing-glass"),
-    ]:
-        r = assign(client, ready, type_, material)
-        assert r.status_code == 201, r.text
-    return r.json()
 
 
 # --- 17.1 Upload
@@ -228,6 +206,22 @@ def test_overlay_is_exact_outside_regions():
     keep[194:507, 194:607] = False
     assert (out[keep] == photo[keep]).all()
     assert np.abs(out[250:450, 250:550].astype(int) - photo[250:450, 250:550]).mean() > 15
+
+
+def test_deleting_a_project_while_its_picture_is_made(client, furnished, monkeypatch):
+    folder, real = get_settings().generated_dir, workflow.render_overlay
+
+    def slow(*args):
+        picture = real(*args)
+        assert client.delete(f"/api/projects/{furnished['id']}").status_code == 204
+        return picture
+
+    monkeypatch.setattr(workflow, "render_overlay", slow)
+    design = furnished["active_design_id"]
+    r = client.post(f"/api/projects/{furnished['id']}/redesign", json={"design_id": design})
+    assert r.status_code == 404, r.text
+    assert not list(folder.glob(f"{design}*")), "no picture of a deleted project stays behind"
+    assert not limits._rendering, "the place in the queue is free again"
 
 
 def _use_provider(monkeypatch, handler, name="openai"):
@@ -494,3 +488,67 @@ def test_nan_points_are_not_stored(client, ready):
     body = '{"calibration": {"mode": "line", "points": [[NaN, 1], [200, 3]], "length_ft": 5}}'
     assert client.post(url, content=body, headers={"content-type": "application/json"}).status_code == 422
     assert client.get(url).json()["calibration"] is None
+
+
+def test_changes_at_the_same_moment(client, project):
+    url = f"/api/projects/{project['id']}"
+
+    def add(i):
+        return client.post(
+            f"{url}/regions", json={"regions": [{"type": "window", "polygon": rect(20 + i, 20, 90, 90)}]}
+        )
+
+    def register(_):
+        body = {"name": "A", "email": "twice@example.com", "password": "purple wall 71"}
+        return TestClient(app).post("/api/auth/register", json=body)
+
+    with ThreadPoolExecutor(6) as pool:
+        sections = [r.status_code for r in pool.map(add, range(6))]
+        designs = [r.status_code for r in pool.map(lambda _: client.post(f"{url}/designs", json={}), range(14))]
+        accounts = [r.status_code for r in pool.map(register, range(4))]
+    assert sections == [201] * 6
+    assert sorted(designs) == [201] * 11 + [409] * 3  # one design was there already, and 12 is the limit
+    assert sorted(accounts) == [201] + [409] * 3
+    p = client.get(url).json()
+    assert len({r["code"] for r in p["regions"]}) == 6
+    assert sorted(d["version"] for d in p["designs"]) == list(range(1, 13))
+
+
+def test_limits_hold_at_the_same_moment(client, monkeypatch, jpg):
+    from app.config import get_settings
+    from app.routes import materials
+
+    monkeypatch.setattr(limits, "MAX_GUEST_PROJECTS", 3)
+    monkeypatch.setattr(materials, "MAX_MATERIALS", 3)
+    paint = {
+        "name": "Mine",
+        "category": "Paint",
+        "calc_type": "paint",
+        "color": "#aabbcc",
+        "material_rate": 20,
+        "labour_rate": 9,
+    }
+    photo = {"file": ("house.jpg", jpg, "image/jpeg")}
+    before = set(get_settings().uploads_dir.iterdir())
+    with ThreadPoolExecutor(6) as pool:
+        samples = {r.json()["id"] for r in pool.map(lambda _: client.post("/api/projects/sample"), range(6))}
+        mine = [r.status_code for r in pool.map(lambda _: client.post("/api/materials", json=paint), range(6))]
+        photos = [r.status_code for r in pool.map(lambda _: client.post("/api/projects/upload", files=photo), range(3))]
+    assert len(samples) == 1
+    assert sorted(mine) == [201] * 3 + [409] * 3
+    assert sorted(photos) == [201] * 2 + [409]
+    assert len(set(get_settings().uploads_dir.iterdir()) - before) == 3  # sample, two photos; not the refused one
+
+
+def test_a_reference_outside_the_photo_is_refused(client, project):
+    url = f"/api/projects/{project['id']}/measurements"
+    for far in (-5, 1e300):
+        line = {"mode": "line", "points": [[10, 10], [far, 10]], "length_ft": 7}
+        r = client.post(url, json={"calibration": line})
+        assert r.status_code == 422 and "inside the photo" in str(r.json())
+    corner = {
+        "mode": "line",
+        "points": [[0, 0], [project["image"]["width"], project["image"]["height"]]],
+        "length_ft": 7,
+    }
+    assert client.post(url, json={"calibration": corner}).status_code == 200

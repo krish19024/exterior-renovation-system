@@ -20,6 +20,9 @@ class Settings(BaseSettings):
 
     cookie_secure: bool = False
     session_days: int = 30
+    # Delete guests, their projects and photos when nobody came back for this many days. 0 keeps everything
+    guest_days: int = 0
+    api_docs: bool = True  # /docs, /redoc and /openapi.json
 
     # Upload policy
     max_upload_mb: int = 15
@@ -35,6 +38,11 @@ class Settings(BaseSettings):
     openai_image_model: str = "gpt-image-1"
     stability_api_key: str = ""
     image_timeout_seconds: int = 180
+
+    # Who reads requests to the design assistant: the model on this server, or Claude (paid, sends the sentence only)
+    assistant_provider: str = "local"  # local | claude
+    anthropic_api_key: str = ""
+    assistant_model: str = "claude-opus-5-6"
 
     # Defaults used only when the user gives no measurement. Always labelled as assumptions.
     default_door_height_ft: float = 7.0

@@ -1,8 +1,23 @@
 # Facade Planner
 
-AI-based exterior renovation: upload one photo of a house, try new materials on it, and get approximate areas, quantities and costs in a PDF.
+Upload one photo of a house, try new materials on it, look at it in 3D, and get areas, quantities and costs in a PDF.
 
-![Before and after comparison in the app](documentation/screenshots/06-preview.png)
+### [Open the live app](https://facade-planner-one.vercel.app)
+
+No account is needed. Without a photo of your own, choose **Look around first** to open a finished example. After a quiet period the first page can take about 10 seconds to load.
+
+| Part | Address |
+| --- | --- |
+| Website | <https://facade-planner-one.vercel.app> |
+| Backend API | <https://krishprajapati1902--facade-planner-api.us-east.modal.run/api/health> (shows `{"status":"ok"}` when it runs) |
+
+![The sample house with new materials, a price for each one and a box to describe a look](documentation/screenshots/03-design.png)
+
+**Worth a look first**
+
+- **3D from one photo.** A depth model turns the photo into a surface you can turn. Marked walls are made flat with a robust plane fit, so they do not look melted.
+- **An assistant that cannot invent a price.** "Modern look under ₹80,000, keep the railing" becomes a design. A language model only reads the sentence. The catalogue decides what is possible, the estimate's own calculator prices it, and an exact search picks the best design inside the budget.
+- **Measured, not claimed.** The app's *How it works* page shows what we tested and where it fails. The numbers come from [`evaluate.py`](backend/app/scripts/evaluate.py).
 
 ## 1. Introduction
 
@@ -18,50 +33,52 @@ It is a planning tool. Previews are conceptual and costs are advisory. It does n
 
 | Step | What the user can do |
 | --- | --- |
-| Dashboard | Create, open, edit and delete projects. Work as a guest or keep projects in an account. Guest projects move into it when signing in |
+| First page | Watch one house go from photo to bill, then ask for another look |
+| Projects | Create, open, rename and delete. Work as a guest or keep projects in an account. Guest projects move into it when signing in |
+| Account | Change the password, sign out other devices, or delete the account with everything in it |
 | Photo | Drag and drop JPG or PNG, see upload and quality status, replace the photo |
-| Sections | Let AI suggest walls, windows, doors, balconies, pillars and roof edges. Correct them: draw, box, magic select, move points, change type, delete, undo |
-| Materials | 17 catalogue materials in 7 categories, colours, lifespan and care advice, custom materials, several designs per house |
-| Preview | Before and after slider or side by side, comparison of designs, optional AI version |
-| Estimate | Set the scale from one known length or four corners, type real sizes, change rates, coverage, coats, wastage and tile size. Totals update at once |
+| Sections | The app finds the wall, windows, doors and roof edge as soon as a photo is added. Correct them: magic select, draw, box, move points, change type, delete, undo |
+| Design | 17 materials in 7 categories, each with its price for the chosen part. Describe a look or a budget. Photo or 3D view. Several designs per house, compared side by side. Optional photorealistic version |
+| Cost | Set the scale from one known length or four corners, type real sizes, change rates, coverage, coats, wastage and tile size. Totals update at once |
 | Report | On-screen summary and a PDF with photos, areas, quantities, costs, assumptions and limits |
 
-Every size is labelled **User measured**, **Manual correction**, **Reference-based estimate** or **Assumption-based estimate**.
+In the PDF, every size is labelled **User measured**, **Manual correction**, **Reference-based estimate** or **Assumption-based estimate**.
 
 ### Screenshots
 
 | | |
 | --- | --- |
-| ![Dashboard](documentation/screenshots/01-dashboard.png)<br>Dashboard | ![Photo upload](documentation/screenshots/02-upload.png)<br>Photo upload and quality check |
-| ![AI sections](documentation/screenshots/03-ai-sections.png)<br>Sections suggested by AI | ![Editing sections](documentation/screenshots/04-edit-sections.png)<br>Correcting a section |
-| ![Materials](documentation/screenshots/05-materials.png)<br>Choosing materials | ![Comparing designs](documentation/screenshots/10-compare-designs.png)<br>Comparing two designs |
-| ![Estimate](documentation/screenshots/07-estimate.png)<br>Areas, quantities and costs | ![Report](documentation/screenshots/08-report.png)<br>Report summary |
-| ![Material catalogue](documentation/screenshots/11-catalogue.png)<br>Material catalogue | ![PDF report](documentation/screenshots/12-pdf-report.png)<br>Pages of the downloaded PDF |
+| ![First page](documentation/screenshots/01-home.png)<br>The first page, with the same house before and after | ![Sections](documentation/screenshots/02-sections.png)<br>Sections, ready to correct |
+| ![3D view](documentation/screenshots/04-3d.png)<br>3D view, made from the one photo | ![Assistant](documentation/screenshots/05-assistant.png)<br>"Modern look under ₹60,000, keep the railing" |
+| ![Compare](documentation/screenshots/06-compare.png)<br>Two designs side by side | ![Cost](documentation/screenshots/07-cost.png)<br>Every part with its cost |
+| ![Report](documentation/screenshots/08-report.png)<br>Before and after, with the summary for a contractor | ![How it works](documentation/screenshots/09-how-it-works.png)<br>How a price is made, and what we measured |
+| ![Materials](documentation/screenshots/10-materials.png)<br>Material catalogue | ![PDF report](documentation/screenshots/12-pdf-report.png)<br>Pages of the downloaded PDF |
 
-The app also works on phones: [phone screenshot](documentation/screenshots/09-phone.png).
+![Phone screens](documentation/screenshots/11-phone.png)
 
 ## 3. Technology stack
 
 | Part | Tools |
 | --- | --- |
-| Frontend | React 19, Vite, Tailwind CSS 4, Konva, Axios, react-dropzone |
+| Frontend | React 19, Vite, Tailwind CSS 4, Three.js (3D), GSAP ScrollTrigger (first page), Konva (outline editor) |
 | Backend | Python 3.11+, FastAPI, SQLAlchemy, SQLite |
 | Image work | OpenCV, Pillow, NumPy |
-| AI | SegFormer-B0 (two models) and SlimSAM on ONNX Runtime, CPU only. Optional OpenAI or Stability image editing |
+| AI | OWL-ViT, SegFormer, SlimSAM, Depth Anything V2 and MiniLM on ONNX Runtime, CPU only, no key needed. Optional: Claude reads the assistant's requests, OpenAI or Stability makes a photorealistic picture |
 | Report | ReportLab |
 | Checks | pytest, Ruff, ESLint, Playwright |
+| Hosting | Vercel for the website, Modal for the API and the AI models |
 
 ## 4. System architecture
 
 ![Architecture](documentation/architecture.png)
 
-One rule shapes the design: **AI suggests outlines and pictures, plain Python does all the arithmetic.** Module details are in [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
+One rule shapes the design: **AI finds, reads and suggests. Plain Python does all the arithmetic.** Module details are in [ARCHITECTURE.md](documentation/ARCHITECTURE.md).
 
 ## 5. Project workflow
 
 <img src="documentation/user_workflow.png" alt="User workflow" width="360">
 
-Upload, identify sections, select materials, preview, areas, quantities, costs, PDF. See [USER_WORKFLOW.md](documentation/USER_WORKFLOW.md).
+Upload, check sections, choose materials or describe a look, view in 3D, compare, measure, cost, PDF. See [USER_WORKFLOW.md](documentation/USER_WORKFLOW.md).
 
 ## 6. Installation and running
 
@@ -76,6 +93,7 @@ npm run build
 cd ..\backend
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m app.scripts.download_models
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
@@ -85,22 +103,21 @@ python -m venv .venv
 cd frontend && npm ci && npm run build
 cd ../backend && python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m app.scripts.download_models
 .venv/bin/python -m uvicorn app.main:app --port 8000
 ```
 
-Open <http://127.0.0.1:8000>. Try it with a photo from [`sample_data/`](sample_data).
+Open <http://127.0.0.1:8000>. To see everything without a photo of your own, use **Look around first** on the first page. It opens a house that is already marked, designed and costed.
 
-The first AI detection downloads about 55 MB of model files, once. To fetch them ahead of time, run `python -m app.scripts.download_models` from `backend/` with the same Python.
+`download_models` fetches about 260 MB, once, and checks every file. Without it the first use of each AI feature waits for its model. The app needs about 0.6 GB of memory at rest and up to 3 GB while it looks for windows.
 
 ### Using the app
 
-1. **Create a project.** Select **Create new project** and give it a name. No account is needed.
-2. **Upload a photo.** Use a clear, straight view of the front in daylight. To try the app, use `sample_data/house_gujarat_parapet.jpg`.
-3. **Mark the sections.** Select **Find sections with AI**, then check every outline. Delete wrong ones. Add missing ones with **Magic select** (one click), **Draw** (click around the edge) or **Box** (drag). Mark windows and doors too, so they are left out of the wall area.
-4. **Choose materials.** Select a section, then **Apply** on a material. Shift-click selects several sections.
-5. **Preview.** Drag the slider to compare before and after. **Copy to new design** lets you try other materials and compare the results.
-6. **Estimate.** Select **Add one real measurement**, click both ends of something you can measure, such as a door, and enter its length in feet. Replace the sample rates with local ones.
-7. **Download the PDF** from the report page.
+1. **Choose a photo.** Use a clear view of the front in daylight, or `sample_data/house_gujarat_parapet.jpg`. No account is needed.
+2. **Check the sections.** The app looks for walls, windows and doors by itself. Delete wrong ones. Add missing ones with **Magic select** (one click), **Draw** (click around the edge) or **Box** (drag). Marked windows and doors are left out of the wall area.
+3. **Design.** Click a part and choose a material, or type a look and a limit such as `modern look under ₹80,000`. Switch to **3D** and drag. Use **+** for a second design and **Compare designs** to see both.
+4. **Cost.** Select **Measure one thing**, click both ends of something you can measure, such as a door, and enter its length in feet. Open a part to type real sizes and local rates.
+5. **Report.** Drag the line between before and after, then download the PDF.
 
 Changes are saved automatically. Guest projects stay in the same browser. Create an account to open them on another device.
 
@@ -110,7 +127,15 @@ Changes are saved automatically. Guest projects stay in the same browser. Create
 
 **Settings:** copy `backend/.env.example` to `backend/.env`. All settings are optional. `.env` is ignored by Git.
 
-**Putting it online:** build the frontend, run the backend behind HTTPS, set `COOKIE_SECURE=true`, and keep `backend/uploads`, `backend/generated` and the database on a persistent disk. No public deployment is included.
+**Claude as the reader (optional, paid):** set `ASSISTANT_PROVIDER=claude`, then sign in:
+
+```bash
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+**Measure again:** `python -m app.scripts.evaluate` from `backend/` repeats the tests behind the numbers in section 10.
+
+**Putting it online:** the live app runs its website on Vercel, which passes every `/api` request on to the backend on Modal. To run everything in one container instead, use the included `Dockerfile`. Steps for Hugging Face Spaces and other hosts are in [DEPLOYMENT.md](documentation/DEPLOYMENT.md).
 
 ## 7. API documentation
 
@@ -133,12 +158,27 @@ A known length in the photo gives the scale: `feet per pixel = real length / pix
 
 ## 10. AI integration
 
-- **Detection:** a building model finds the outline of the house. A facade model finds windows, doors, balconies and pillars.
-- **Magic select:** SlimSAM turns one click into an outline.
-- **Preview:** textures are laid over the photo in perspective, keeping its light and shadows. This is image processing, not generative AI.
-- **AI version (optional):** with a key, the photo and a mask go to OpenAI or Stability. The result is used only inside the selected sections.
+| What the user sees | How it works |
+| --- | --- |
+| Windows and doors are found | OWL-ViT looks for things by their name, on the whole house and on two overlapping halves. SlimSAM then draws the exact edge |
+| One click selects a part | SlimSAM |
+| A sentence becomes a design | A local reader finds the budget, the look and the wishes. MiniLM matches words it does not know by meaning. The rest is ordinary code: catalogue, calculator, exact search |
+| The photo turns in 3D | Depth Anything V2, then a plane fit for each marked wall |
+| Materials on the photo | Textures in perspective that keep the photo's light and shadow. Image processing, not generative AI |
 
-The AI version was tested against simulated provider replies, **not a live paid service**. Models, sources and licences are in [AI_MODELS.md](documentation/AI_MODELS.md).
+**What we measured** on 25 December 2026:
+
+| Test | Result |
+| --- | --- |
+| Windows and doors found, 38 marked by hand on 4 photos | 26 found, 5 wrong guesses. The model we used before found 11 with 18 wrong guesses |
+| One click on a window or door | 29 of 38 outlines good |
+| One click on a wall | 2 of 8 good, so walls are better drawn |
+| 80 requests the reader had never seen, all details right | 59 of 80. The budget was right in 79 |
+| Search against trying every combination, 500 cases | 500 the same, none over budget |
+
+The detector was chosen with these same 4 photos, so expect somewhat less on others. After those first runs we improved the reader, so its present score on the same requests is higher and says less.
+
+The paid services (Claude, OpenAI, Stability) were tested with simulated replies, **not against the live services**. Models, sources and licences are in [AI_MODELS.md](documentation/AI_MODELS.md).
 
 ## 11. Assumptions and limitations
 
@@ -147,7 +187,7 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 ## 12. Future improvements
 
 - Several photos of one house, for real depth and all sides
-- A segmentation model trained on Indian houses, with parapets, gates and railings
+- A detector trained on Indian houses, with parapets, gates and railings
 - City-wise supplier rates with dates and sources
 - A background queue for AI images
 - Sharing a project with a contractor
@@ -159,6 +199,9 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 | `frontend/` | React app and browser test |
 | `backend/` | API, calculations, rendering, AI, tests |
 | `sample_data/` | Four sample photos and one finished example: two redesigns, estimate, PDF |
+| `deploy/` | Files for Modal, where the live backend runs, and for a Hugging Face Space |
 | `documentation/` | Diagrams, method, limitations, API, testing, [demo script](documentation/DEMO_SCRIPT.md), screenshots |
 
-Tests and results: [TESTING.md](documentation/TESTING.md).
+## Tests
+
+213 backend tests pass. A browser test with 22 steps, from the first page to the downloaded PDF, passes on the live app too. Details and what was not tested: [TESTING.md](documentation/TESTING.md).

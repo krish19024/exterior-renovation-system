@@ -116,15 +116,20 @@ def _apply_railing(out, mask, shape, finish, scale):
         m = m @ np.diag([sw / s.shape[1], sh / s.shape[0], 1.0])
         sprite = s
     warped = cv2.warpPerspective(sprite, m, (w, h), flags=cv2.INTER_LINEAR)
-    # Hide the old railing: mix a heavy blur of what stood there with colour drawn in from around the edges
+    # Hide the old railing: mix a heavy blur of what stood there with colour drawn in from around the edges.
+    # Only slow colour changes survive these blurs, so a quarter-size copy gives the same result much faster
     k = max(int(np.sqrt(mask.sum()) / 7), 5) | 1
-    soft = cv2.GaussianBlur(cv2.medianBlur(np.clip(out, 0, 255).astype(np.uint8), min(k, 31)), (0, 0), k)
-    ring = cv2.dilate(mask.astype(np.uint8), np.ones((k, k), np.uint8)) > 0
-    ring = (ring & ~(cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)).astype(np.float32)
-    weight = cv2.GaussianBlur(ring, (0, 0), k * 1.5)[..., None]
-    around = cv2.GaussianBlur(out * ring[..., None], (0, 0), k * 1.5) / np.maximum(weight, 1e-4)
+    f = 4 if k > 12 else 1
+    ks = max(k // f, 3) | 1
+    small = cv2.resize(out, (max(w // f, 1), max(h // f, 1)), interpolation=cv2.INTER_AREA)
+    m_small = cv2.resize(mask.astype(np.uint8), small.shape[1::-1], interpolation=cv2.INTER_NEAREST)
+    soft = cv2.GaussianBlur(cv2.medianBlur(np.clip(small, 0, 255).astype(np.uint8), min(ks, 31)), (0, 0), k / f)
+    ring = cv2.dilate(m_small, np.ones((ks, ks), np.uint8)) > 0
+    ring = (ring & ~(cv2.dilate(m_small, np.ones((3, 3), np.uint8)) > 0)).astype(np.float32)
+    weight = cv2.GaussianBlur(ring, (0, 0), k * 1.5 / f)[..., None]
+    around = cv2.GaussianBlur(small * ring[..., None], (0, 0), k * 1.5 / f) / np.maximum(weight, 1e-4)
     known = np.clip(weight * 200, 0, 1) * 0.8
-    soft = soft * (1 - known) + around * known
+    soft = cv2.resize((soft * (1 - known) + around * known).astype(np.float32), (w, h))
     a = _feather(mask)[..., None]
     out[:] = out * (1 - a) + soft * a
     alpha = warped[..., 3:] / 255 * a
@@ -150,7 +155,15 @@ def render_overlay(photo_rgb: np.ndarray, shapes: list[Shape], finishes: dict[st
         else:
             _apply_surface(out, gray, masks.owned[s.id], s, finish, scale, exposure)
     for s, finish in railings:
-        _apply_railing(out, masks.full[s.id], s, finish, scale)
+        # Work on the area around the railing only. The blurs reach at most a few kernel widths past its edge
+        ys, xs = np.nonzero(masks.full[s.id])
+        if not len(xs):
+            continue
+        pad = int(np.sqrt(len(xs)) / 7 * 6) + 40
+        x0, x1 = max(xs.min() - pad, 0), min(xs.max() + pad, w)
+        y0, y1 = max(ys.min() - pad, 0), min(ys.max() + pad, h)
+        local = Shape(s.id, s.type, [[x - x0, y - y0] for x, y in s.polygon])
+        _apply_railing(out[y0:y1, x0:x1], masks.full[s.id][y0:y1, x0:x1], local, finish, scale)
     result = np.clip(out, 0, 255).astype(np.uint8)
     # Guarantee: anything more than 3 px outside a selected region is byte-identical to the photo
     zone = cv2.dilate(touched.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0

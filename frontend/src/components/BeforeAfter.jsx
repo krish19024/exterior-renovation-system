@@ -1,27 +1,21 @@
 import { MoveHorizontal } from 'lucide-react'
 import { useState } from 'react'
 
-/** Drag, tap or use the arrow keys to move the divider. */
-export default function BeforeAfter({ before, after, ratio, alt = 'house', start = 50 }) {
+/** Drag, tap or use the arrow keys to move the line. Fills its holder. `fit` decides how the photos are cropped. */
+export default function BeforeAfter({ before, after, alt = 'house', start = 50, grip = '50%', left, right, fit = 'object-cover' }) {
   const [at, setAt] = useState(start)
   return (
-    <div className="relative w-full touch-pan-y overflow-hidden rounded-lg bg-ink select-none has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-sun" style={{ aspectRatio: ratio }}>
-      <img src={after} alt={`Redesigned ${alt}`} className="absolute inset-0 size-full object-cover" draggable={false} />
-      <img
-        src={before} alt={`Original ${alt}`} draggable={false}
-        className="absolute inset-0 size-full object-cover" style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }}
-      />
-      <span className="absolute top-3 left-3 rounded bg-ink/75 px-2 py-0.5 text-sm font-medium text-white">Before</span>
-      <span className="absolute top-3 right-3 rounded bg-brand px-2 py-0.5 text-sm font-medium text-white">After</span>
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white" style={{ left: `${at}%` }}>
-        <span className="absolute top-1/2 left-1/2 flex size-11 -translate-1/2 items-center justify-center rounded-full bg-white text-brand shadow-md">
-          <MoveHorizontal size={20} aria-hidden />
-        </span>
+    <div className="absolute inset-0 touch-pan-y overflow-hidden select-none has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-ink">
+      <img src={after} alt={`The ${alt} with new materials`} className={`absolute inset-0 size-full ${fit}`} draggable={false} />
+      <img src={before} alt={`The ${alt} today`} draggable={false} className={`absolute inset-0 size-full ${fit}`} style={{ clipPath: `inset(0 ${100 - at}% 0 0)` }} />
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 -ml-px w-0.5 bg-white" style={{ left: `${at}%` }}>
+        <span className="absolute left-1/2 flex size-14 -translate-1/2 items-center justify-center rounded-full bg-white" style={{ top: grip }}><MoveHorizontal size={20} /></span>
       </div>
+      {left && <span className="tag absolute bottom-3 left-3 lg:bottom-6 lg:left-6">{left}</span>}
+      {right && <span className="tag absolute right-3 bottom-3 bg-white text-ink lg:right-6 lg:bottom-6">{right}</span>}
       <input
         type="range" min="0" max="100" value={at} onChange={(e) => setAt(Number(e.target.value))}
-        aria-label="Move the divider between before and after"
-        className="absolute inset-0 size-full cursor-ew-resize opacity-0"
+        aria-label="Move the line between today and the new design" className="absolute inset-0 size-full cursor-ew-resize opacity-0"
       />
     </div>
   )

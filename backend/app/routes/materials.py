@@ -1,15 +1,19 @@
+import asyncio
 import io
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.concurrency import run_in_threadpool
 from PIL import Image
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Material, User
+from app.routes.common import one_at_a_time
 from app.schemas.api import MaterialIn
 from app.services.auth import current_user
+from app.services.limits import MAX_MATERIALS, MINUTE, throttle
 from app.services.textures import swatch
 
 router = APIRouter(prefix="/api/materials", tags=["Materials"])
@@ -50,6 +54,10 @@ def list_materials(category: str | None = None, db: Session = Depends(get_db), u
     return [material_out(m) for m in db.scalars(q.order_by(Material.sort, Material.name))]
 
 
+# Textures are drawn one after another. Waiting here is free: it holds no thread and no database connection
+_one_texture = asyncio.Semaphore(1)
+
+
 @lru_cache(maxsize=256)
 def _swatch(kind: str, color: str, w: float, h: float) -> bytes:
     buf = io.BytesIO()
@@ -57,16 +65,23 @@ def _swatch(kind: str, color: str, w: float, h: float) -> bytes:
     return buf.getvalue()
 
 
-@router.get("/textures/{kind}", summary="Texture preview", response_class=Response)
-def texture(
+@router.get(
+    "/textures/{kind}",
+    summary="Texture preview",
+    response_class=Response,
+    dependencies=[throttle("texture", 240, MINUTE)],
+)
+async def texture(
     kind: str,
     color: str = Query("e8dfcf", pattern="^[0-9a-fA-F]{6}$"),
     w: float = Query(2, gt=0.1, le=16),
     h: float = Query(1, gt=0.1, le=16),
+    db: Session = Depends(get_db),
 ):
-    return Response(
-        _swatch(kind, f"#{color}", w, h), media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"}
-    )
+    db.rollback()  # gives the connection back before waiting
+    async with _one_texture:
+        picture = await run_in_threadpool(_swatch, kind, f"#{color}", w, h)
+    return Response(picture, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @router.get("/{material_id}")
@@ -84,10 +99,13 @@ def _fill(m: Material, body: MaterialIn) -> None:
 
 @router.post("", status_code=201, summary="Add your own material")
 def create_material(body: MaterialIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
-    m = Material(owner_id=user.id)
-    _fill(m, body)
-    db.add(m)
-    db.commit()
+    with one_at_a_time(user.id):
+        if db.scalar(select(func.count()).select_from(Material).filter_by(owner_id=user.id)) >= MAX_MATERIALS:
+            raise HTTPException(409, f"You can keep {MAX_MATERIALS} materials of your own. Delete one first.")
+        m = Material(owner_id=user.id)
+        _fill(m, body)
+        db.add(m)
+        db.commit()
     return material_out(m)
 
 

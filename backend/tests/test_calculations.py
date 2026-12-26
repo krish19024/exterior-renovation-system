@@ -296,6 +296,14 @@ def test_fit_quad_orders_corners():
     assert fit_quad([[0, 0], [100, 0], [100, 30], [30, 30], [30, 100], [0, 100]]) is None
 
 
+def test_fit_quad_keeps_sloping_bands_upright():
+    # A long balcony edge rising to the right: its whole left side is lower than its right side
+    rising = [[600, 600], [1020, 480], [1020, 550], [600, 660]]
+    falling = [[890, 229], [1095, 320], [1097, 366], [890, 281]]
+    assert fit_quad(rising).tolist() == rising
+    assert fit_quad(falling).tolist() == falling
+
+
 def test_one_typed_side_keeps_the_outline_shape():
     triangle = [[100, 100], [300, 100], [100, 300]]  # half of its 200 x 200 px box
     scale = scale_from_calibration(line_cal(200, 10), 400, 400)

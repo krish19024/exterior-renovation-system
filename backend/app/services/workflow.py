@@ -3,6 +3,8 @@
 import hashlib
 import json
 from datetime import UTC, datetime
+from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
@@ -14,6 +16,7 @@ from app.models import Assignment, Design, Estimate, Material, Project, Region
 from app.services import images
 from app.services.ai_redesign import build_prompt, redesign
 from app.services.cost import CostInput, calculate_costs
+from app.services.limits import drawing
 from app.services.masks import OPENINGS, REGION_TYPES, Shape, build_masks
 from app.services.measurement import (
     METHOD_LABELS,
@@ -41,6 +44,9 @@ SNAPSHOT_FIELDS = (
     "labour_rate",
     "wastage_pct",
 )
+
+
+MAX_DESIGNS = 12
 
 
 class WorkflowError(ValueError):
@@ -99,8 +105,23 @@ def check_compatible(region_type: str, calc_type: str) -> None:
         raise WorkflowError(f"A railing cannot cover a {label}. Mark a separate railing region for it.")
 
 
-def assign_material(db: Session, design: Design, region: Region, material: Material, color: str | None) -> Assignment:
+def edited_rates(design: Design) -> dict[str, SimpleNamespace]:
+    """Rates the user replaced with a contractor's. The same material keeps them on every other section too."""
+    order = {r.id: r.number for r in design.project.regions}
+    edited = sorted((a for a in design.assignments if a.rates_edited), key=lambda a: -order.get(a.region_id, 0))
+    return {a.material_id: SimpleNamespace(**{f: getattr(a, f) for f in SNAPSHOT_FIELDS}) for a in edited}
+
+
+def assign_material(
+    db: Session,
+    design: Design,
+    region: Region,
+    material: Material,
+    color: str | None,
+    rates: SimpleNamespace | None = None,
+) -> Assignment:
     check_compatible(region.type, material.calc_type)
+    source = rates or edited_rates(design).get(material.id, material)
     a = db.scalar(select(Assignment).filter_by(design_id=design.id, region_id=region.id))
     if a is None:
         a = Assignment(design_id=design.id, region_id=region.id, project_id=design.project_id)
@@ -108,11 +129,66 @@ def assign_material(db: Session, design: Design, region: Region, material: Mater
     if a.material_id != material.id:
         # Snapshot: later catalogue edits never change an estimate that was already saved
         for f in SNAPSHOT_FIELDS:
-            setattr(a, f, getattr(material, f))
-        a.material_id, a.material_name, a.rates_edited = material.id, material.name, False
+            setattr(a, f, getattr(source, f))
+        a.material_id, a.material_name = material.id, material.name
+        a.color, a.rates_edited = material.color, source is not material
     if color:
         a.color = color
     return a
+
+
+def cost_input(row: dict, rates, material_id: str, material_name: str, assignment_id: str | None = None) -> CostInput:
+    """One measured section with one material. `rates` is a catalogue material or a saved choice."""
+    return CostInput(
+        region_id=row["region_id"],
+        region_code=row["code"],
+        region_name=row["name"],
+        region_type=row["type"],
+        material_id=material_id,
+        material_name=material_name,
+        category=rates.category,
+        calc_type=rates.calc_type,
+        unit=rates.unit,
+        measure=row["length_ft"] if rates.calc_type == "length" else row["net_area"],
+        coverage=rates.coverage,
+        coats=rates.coats,
+        wastage_pct=rates.wastage_pct,
+        material_rate=rates.material_rate,
+        labour_rate=rates.labour_rate,
+        tile_width_ft=rates.tile_width_ft,
+        tile_height_ft=rates.tile_height_ft,
+        color=rates.color,
+        assignment_id=assignment_id,
+        method=row["method"],
+        method_label=row["method_label"],
+    )
+
+
+def price_table(project: Project, design: Design, materials: list[Material]) -> dict:
+    """What every material would cost on every section, and what the design costs now. Nothing is saved."""
+    rows = {r["region_id"]: r for r in measurements(project)["regions"] if r["type"] not in OPENINGS}
+    edited = edited_rates(design)
+    table = {
+        region_id: {
+            m.id: calculate_costs([cost_input(row, edited.get(m.id, m), m.id, m.name)])["grand_total"]
+            for m in materials
+            if (m.calc_type == "length") == (row["type"] == "railing")
+        }
+        for region_id, row in rows.items()
+    }
+    lines = calculate_costs(
+        [cost_input(rows[a.region_id], a, a.material_id, a.material_name) for a in design.assignments]
+    )
+    return {
+        "design_id": design.id,
+        "sections": table,
+        "chosen": {x["region_id"]: x["total_cost"] for x in lines["lines"]},
+        "measures": {
+            i: {"area": r["net_area"], "length": r["length_ft"] if r["type"] == "railing" else None}
+            for i, r in rows.items()
+        },
+        "total": lines["grand_total"],
+    }
 
 
 def signature(project: Project, design: Design) -> str:
@@ -129,7 +205,7 @@ def signature(project: Project, design: Design) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
-def _photo(project: Project) -> np.ndarray:
+def photo_of(project: Project) -> np.ndarray:
     if not project.working_path:
         raise WorkflowError("Upload a photo first.")
     path = get_settings().uploads_dir / project.working_path
@@ -148,23 +224,33 @@ def _stamp(design: Design) -> str:
     return f"{design.id}_{datetime.now(UTC):%H%M%S%f}"
 
 
+def _keep(db: Session, folder: Path, new: str | None, old: str | None) -> None:
+    """Commit a new picture and drop the old one. If the project was deleted meanwhile, the new one goes too."""
+    try:
+        db.commit()
+    except Exception:
+        images.remove(folder, new)
+        raise
+    images.remove(folder, old)
+
+
 def render_design(db: Session, project: Project, design: Design, mode: str) -> None:
     folder = get_settings().generated_dir
-    photo, finishes, sig = _photo(project), _finishes(design), signature(project, design)
+    photo, finishes, sig = photo_of(project), _finishes(design), signature(project, design)
     current = design.overlay_path and design.overlay_signature == sig and (folder / design.overlay_path).exists()
-    old = None
+    old = name = None
     if current:
         overlay = images.load_rgb(folder / design.overlay_path)
     else:
-        overlay = render_overlay(photo, shapes_of(project), finishes, scale_of(project))
+        with drawing:
+            overlay = render_overlay(photo, shapes_of(project), finishes, scale_of(project))
         old, name = design.overlay_path, f"{_stamp(design)}_overlay.jpg"
         images.save_rgb(overlay, folder / name)
         design.overlay_path, design.overlay_signature = name, sig
     design.shown = "overlay"
     design.rendered_at = datetime.now(UTC).replace(tzinfo=None)
     # Commit now: a failed or slow AI call must not lose the overlay or hold a database lock
-    db.commit()
-    images.remove(folder, old)
+    _keep(db, folder, name, old)
 
     if mode == "ai":
         masks = build_masks(shapes_of(project), project.image_width, project.image_height)
@@ -176,8 +262,7 @@ def render_design(db: Session, project: Project, design: Design, mode: str) -> N
         old, name = design.ai_path, f"{_stamp(design)}_ai.jpg"
         images.save_rgb(result, folder / name)
         design.ai_path, design.ai_signature, design.shown = name, sig, "ai"
-        db.commit()
-        images.remove(folder, old)
+        _keep(db, folder, name, old)
 
 
 def shown_image(design: Design) -> str | None:
@@ -196,34 +281,10 @@ def estimate_design(db: Session, project: Project, design: Design) -> dict:
     m = measurements(project)
     by_region = {r["region_id"]: r for r in m["regions"]}
     order = {r.id: r.number for r in project.regions}
-    items = []
-    for a in sorted(design.assignments, key=lambda a: order[a.region_id]):
-        row = by_region[a.region_id]
-        items.append(
-            CostInput(
-                region_id=a.region_id,
-                region_code=row["code"],
-                region_name=row["name"],
-                region_type=row["type"],
-                material_id=a.material_id,
-                material_name=a.material_name,
-                category=a.category,
-                calc_type=a.calc_type,
-                unit=a.unit,
-                measure=row["length_ft"] if a.calc_type == "length" else row["net_area"],
-                coverage=a.coverage,
-                coats=a.coats,
-                wastage_pct=a.wastage_pct,
-                material_rate=a.material_rate,
-                labour_rate=a.labour_rate,
-                tile_width_ft=a.tile_width_ft,
-                tile_height_ft=a.tile_height_ft,
-                color=a.color,
-                assignment_id=a.id,
-                method=row["method"],
-                method_label=row["method_label"],
-            )
-        )
+    items = [
+        cost_input(by_region[a.region_id], a, a.material_id, a.material_name, a.id)
+        for a in sorted(design.assignments, key=lambda a: order[a.region_id])
+    ]
     result = calculate_costs(items)
     covered = {i.region_id for i in items}
     warnings = [
@@ -278,9 +339,16 @@ def delete_design_files(design: Design) -> None:
     images.remove(get_settings().generated_dir, design.overlay_path, design.ai_path)
 
 
+def depth_path(project: Project) -> Path:
+    """Named after the photo, so a new photo never shows the depth of the old one."""
+    return get_settings().generated_dir / f"depth_{Path(project.working_path).stem}.png"
+
+
 def delete_project_files(project: Project) -> None:
     s = get_settings()
     images.remove(s.uploads_dir, project.original_path, project.working_path)
+    if project.working_path:
+        depth_path(project).unlink(missing_ok=True)
     for r in project.regions:
         images.remove(s.generated_dir, r.mask_path)
     for d in project.designs:

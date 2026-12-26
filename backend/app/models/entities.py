@@ -43,7 +43,7 @@ class Project(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
 
-    original_path: Mapped[str | None] = mapped_column(String(255))  # untouched upload
+    original_path: Mapped[str | None] = mapped_column(String(255))  # uploads made before only the clean copy was kept
     working_path: Mapped[str | None] = mapped_column(String(255))  # upright, resized, metadata stripped
     image_width: Mapped[int | None] = mapped_column(Integer)
     image_height: Mapped[int | None] = mapped_column(Integer)

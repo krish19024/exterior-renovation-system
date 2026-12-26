@@ -13,6 +13,10 @@ from dataclasses import dataclass
 CALC_TYPES = ("paint", "tile", "area", "length")
 
 
+class QuantityError(ValueError):
+    """The message can be shown to the user."""
+
+
 @dataclass(frozen=True)
 class Quantity:
     base: float
@@ -39,20 +43,20 @@ def calculate_quantity(
     tile_height_ft: float | None = None,
 ) -> Quantity:
     if calc_type not in CALC_TYPES:
-        raise ValueError(f"Unknown calculation type: {calc_type}")
+        raise QuantityError(f"Unknown calculation type: {calc_type}")
     if measure < 0 or not math.isfinite(measure):
-        raise ValueError("Area or length cannot be negative.")
+        raise QuantityError("Area or length cannot be negative.")
     if coverage <= 0:
-        raise ValueError("Coverage must be more than zero.")
+        raise QuantityError("Coverage must be more than zero.")
     if not 0 <= wastage_pct <= 100:
-        raise ValueError("Wastage must be between 0 and 100 percent.")
+        raise QuantityError("Wastage must be between 0 and 100 percent.")
     if coats < 1:
-        raise ValueError("At least one coat is needed.")
+        raise QuantityError("At least one coat is needed.")
 
     factor = 1 + wastage_pct / 100
     if calc_type == "tile":
         if not tile_width_ft or not tile_height_ft or tile_width_ft <= 0 or tile_height_ft <= 0:
-            raise ValueError("Tile width and height must be more than zero.")
+            raise QuantityError("Tile width and height must be more than zero.")
         face = tile_width_ft * tile_height_ft
         base = measure / face
         final = math.ceil(round(base * factor, 6))  # round() removes float noise before the ceiling

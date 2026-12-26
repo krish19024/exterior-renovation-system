@@ -1,11 +1,33 @@
+import threading
+import weakref
+from collections.abc import Iterator
+from contextlib import contextmanager
+from uuid import uuid4
+
 from fastapi import Depends, HTTPException
+from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Design, Project, Region, User
-from app.services import workflow
+from app.schemas.api import ProjectCreate
+from app.services import limits, workflow
 from app.services.auth import current_user
 from app.services.masks import REGION_TYPES
+
+
+def new_project(db: Session, user: User, body: ProjectCreate, project_id: str | None = None) -> Project:
+    most = limits.MAX_PROJECTS if user.email else limits.MAX_GUEST_PROJECTS
+    if db.scalar(select(func.count()).select_from(Project).filter_by(user_id=user.id)) >= most:
+        raise HTTPException(409, f"You can keep {most} projects. Delete one first.")
+    p = Project(id=project_id or uuid4().hex, user_id=user.id, **body.model_dump())
+    db.add(p)
+    db.flush()
+    d = Design(project_id=p.id, version=1, name="Design 1")
+    db.add(d)
+    db.flush()
+    p.active_design_id = d.id
+    return p
 
 
 def owned_project(project_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)) -> Project:
@@ -20,6 +42,34 @@ def with_photo(project: Project = Depends(owned_project)) -> Project:
     if not project.working_path:
         raise HTTPException(409, "Upload a photo first.")
     return project
+
+
+_locks: weakref.WeakValueDictionary[str, threading.Lock] = weakref.WeakValueDictionary()
+_locks_guard = threading.Lock()
+
+
+@contextmanager
+def one_at_a_time(key: str) -> Iterator[None]:
+    """Requests with the same key wait for each other. This works because the app runs as one process."""
+    with _locks_guard:
+        lock = _locks.setdefault(key, threading.Lock())
+    with lock:
+        yield
+
+
+@contextmanager
+def changing(db: Session, project: Project) -> Iterator[None]:
+    """For changes that count or number what is there: two tabs at once must not get the same number.
+
+    Commit inside. The project is read again, because another change may have finished during the wait.
+    """
+    project_id = inspect(project).identity[0]  # known even if the project was deleted in the meantime
+    db.rollback()
+    with one_at_a_time(project_id):
+        db.expire_all()
+        if db.get(Project, project_id) is None:
+            raise HTTPException(404, "This project was not found.")
+        yield
 
 
 def find_region(project: Project, region_id: str) -> Region:
@@ -108,6 +158,7 @@ def project_summary(p: Project) -> dict:
         "cover_url": cover,
         "region_count": len(p.regions),
         "design_count": len(p.designs),
+        "design_name": design.name if design else None,
         "grand_total": design.estimate.grand_total if design and design.estimate else None,
     }
 

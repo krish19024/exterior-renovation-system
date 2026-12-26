@@ -104,10 +104,14 @@ def fit_quad(points: Polygon) -> np.ndarray | None:
             return None
     if quad is None or not 0.85 <= polygon_area(points) / max(cv2.contourArea(quad), 1) <= 1.18:
         return None
-    by_y = quad[np.argsort(quad[:, 1])]
-    top, bottom = by_y[:2], by_y[2:]
-    top, bottom = top[np.argsort(top[:, 0])], bottom[np.argsort(bottom[:, 0])]
-    ordered = np.array([top[0], top[1], bottom[1], bottom[0]], np.float32)
+    # Walls stand upright, so the two opposite edges closest to vertical are the left and right sides. Sorting
+    # corners by height instead would turn the material by 90 degrees on long sloping bands.
+    edges = np.roll(quad, -1, axis=0) - quad
+    lean = np.abs(edges[:, 0]) / np.maximum(np.hypot(edges[:, 0], edges[:, 1]), 1e-6)
+    i = 0 if lean[0] + lean[2] <= lean[1] + lean[3] else 1
+    sides = [quad[[i, i + 1]], quad[[i + 2, (i + 3) % 4]]]
+    left, right = (s[np.argsort(s[:, 1])] for s in sorted(sides, key=lambda s: float(s[:, 0].mean())))
+    ordered = np.array([left[0], right[0], right[1], left[1]], np.float32)
     if not cv2.isContourConvex(ordered.reshape(-1, 1, 2)):
         return None
     return ordered

@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-25",
+  "reader": {
+    "unseen": [
+      {
+        "set": "requests_test_1.jsonl",
+        "date": "2026-12-25",
+        "requests": 40,
+        "all_right": 29,
+        "budget": 39,
+        "look": 34
+      },
+      {
+        "set": "requests_test_2.jsonl",
+        "date": "2026-12-25",
+        "requests": 40,
+        "all_right": 30,
+        "budget": 40,
+        "look": 35
+      }
+    ],
+    "now": {
+      "requests_dev.jsonl": {
+        "requests": 40,
+        "all_right": 40
+      },
+      "requests_test_1.jsonl": {
+        "requests": 40,
+        "all_right": 38
+      },
+      "requests_test_2.jsonl": {
+        "requests": 40,
+        "all_right": 35
+      }
+    }
+  },
+  "search": {
+    "checks": 500,
+    "same_as_brute_force": 500,
+    "over_budget": 0,
+    "combinations": 5764801,
+    "ms": 1.1
+  },
+  "sections": {
+    "photos": 4,
+    "detection": {
+      "marked": 38,
+      "found": 26,
+      "suggested": 31,
+      "right_kind": 24,
+      "model": "OWL-ViT",
+      "before": {
+        "marked": 38,
+        "found": 11,
+        "suggested": 29,
+        "right_kind": 9,
+        "model": "SegFormer-B0 trained on street fronts"
+      }
+    },
+    "one_click": {
+      "openings": {
+        "outlines": 38,
+        "good": 29,
+        "median_overlap": 0.82
+      },
+      "surfaces": {
+        "outlines": 8,
+        "good": 2,
+        "median_overlap": 0.14
+      }
+    },
+    "seconds": {
+      "detect": 7.1,
+      "click": 0.13,
+      "depth": 2.3
+    }
+  }
+}

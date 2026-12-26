@@ -1,0 +1,40 @@
+{"text": "Modern look under ₹80,000", "look": "modern", "budget": 80000}
+{"text": "Modern look under 80k, no tiles", "look": "modern", "budget": 80000, "avoid": ["tile"]}
+{"text": "I want something warm with wood near the front door", "look": "warm", "wants": [["wood", null, "feature_wall"]]}
+{"text": "make it cheaper", "cheaper": true}
+{"text": "Keep the railing as it is and make the rest traditional", "look": "traditional", "keep_parts": ["railing"]}
+{"text": "Budget is 1.2 lakh, premium and elegant finish", "look": "elegant", "budget": 120000}
+{"text": "white walls and a grey stone pillar", "wants": [[null, "white", "main_wall"], ["stone", "grey", "pillar"]]}
+{"text": "Only change the pillars, use brick", "only_parts": ["pillar"], "wants": [["brick", null, "pillar"]]}
+{"text": "don't use stone or tiles", "avoid": ["stone", "tile"]}
+{"text": "kam kharcha me karo", "cheaper": true}
+{"text": "beach house feel with light blue", "look": "coastal", "wants": [[null, "light blue", null]]}
+{"text": "60 hazar tak, modern ghar", "look": "modern", "budget": 60000}
+{"text": "industrial, exposed brick and dark metal", "look": "industrial", "wants": [["brick", null, null], ["metal", null, null]]}
+{"text": "Looks like a five star hotel but under 2 lakhs", "look": "elegant", "budget": 200000}
+{"text": "paint only, below 40000", "only_materials": ["paint"], "budget": 40000}
+{"text": "glass railing please", "wants": [["glass", null, "railing"]]}
+{"text": "like the old houses in a Kerala village", "look": "traditional"}
+{"text": "a cosy cottage within 90 thousand rupees", "look": "warm", "budget": 90000}
+{"text": "leave the gate and the balcony alone", "keep_parts": ["gate", "balcony"]}
+{"text": "simple, clean and minimal. Max Rs. 75,000", "look": "modern", "budget": 75000}
+{"text": "slate on the pillar and wood on the entrance wall", "wants": [["slate", null, "pillar"], ["wood", null, "feature_wall"]]}
+{"text": "without tiles, stone or brick", "avoid": ["tile", "stone", "brick"]}
+{"text": "raw concrete, dark and bold", "look": "industrial", "wants": [["concrete", null, null]]}
+{"text": "too expensive, reduce the cost", "cheaper": true}
+{"text": "increase budget to 1 lakh 20 thousand", "budget": 120000}
+{"text": "I dislike wood. Give me sandstone on the pillar", "avoid": ["wood"], "wants": [["sandstone", null, "pillar"]]}
+{"text": "airy holiday home near the sea, under 1.5 lakh", "look": "coastal", "budget": 150000}
+{"text": "haveli jaisa look, budget 1 lakh", "look": "traditional", "budget": 100000}
+{"text": "terracotta parapet, cream walls", "wants": [[null, "terracotta", "parapet"], [null, "cream", "main_wall"]]}
+{"text": "change the pillar only", "only_parts": ["pillar"]}
+{"text": "rich and royal, money is no problem", "look": "elegant"}
+{"text": "just repaint the walls in light grey", "wants": [["paint", "grey", "main_wall"]], "only_parts": ["main_wall"]}
+{"text": "steel railing and white upper wall", "wants": [["steel", null, "railing"], [null, "white", "parapet"]]}
+{"text": "natural materials, earthy and calm, not too costly", "look": "warm", "cheaper": true}
+{"text": "from 90,000 bring it down to 70,000", "budget": 70000}
+{"text": "warehouse style loft", "look": "industrial"}
+{"text": "2 floor house, modern, 1 lakh", "look": "modern", "budget": 100000}
+{"text": "do not touch the roof edge", "keep_parts": ["roof_edge"]}
+{"text": "patthar pillar pe lagao", "wants": [["stone", null, "pillar"]]}
+{"text": "Mediterranean white and blue", "look": "coastal", "wants": [[null, "white", null], [null, "blue", null]]}

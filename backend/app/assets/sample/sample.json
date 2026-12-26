@@ -1,0 +1,50 @@
+{
+  "name": "Sample house",
+  "storeys": 1,
+  "calibration": {"mode": "line", "points": [[1195.0, 490.0], [1229.0, 824.0]], "length_ft": 7.0, "basis": "known", "label": "Door height"},
+  "sections": [
+    {"name": "Front upper wall", "type": "parapet", "polygon": [[690, 5], [749, 5], [758, 163], [1190, 266], [1180, 152], [1196, 143], [1427, 214], [1423, 161], [1469, 145], [1531, 172], [1571, 467], [1200, 412], [900, 372], [712, 351], [692, 342]]},
+    {"name": "Side upper wall", "type": "parapet", "polygon": [[90, 478], [175, 405], [212, 376], [248, 383], [248, 345], [500, 138], [524, 139], [529, 263], [667, 171], [660, 12], [690, 5], [692, 342], [676, 331], [660, 346], [225, 567], [175, 562], [90, 600]]},
+    {"name": "Canopy edge", "type": "roof_edge", "polygon": [[225, 567], [660, 350], [700, 352], [1200, 415], [1571, 469], [1571, 486], [1200, 440], [690, 378], [676, 376], [225, 587]]},
+    {"name": "Front railing", "type": "railing", "polygon": [[751, 22], [1178, 152], [1190, 271], [1000, 226], [760, 168]]},
+    {"name": "Side railing", "type": "railing", "polygon": [[524, 139], [660, 32], [667, 173], [530, 266]]},
+    {"name": "Corner pillar", "type": "pillar", "polygon": [[680, 435], [715, 425], [771, 430], [775, 560], [787, 700], [800, 880], [806, 1068], [755, 1072], [722, 1060], [704, 800], [684, 560]]},
+    {"name": "Verandah back wall", "type": "main_wall", "polygon": [[772, 447], [1000, 464], [1232, 476], [1266, 823], [1030, 830], [800, 856]]},
+    {"name": "Verandah side wall", "type": "main_wall", "polygon": [[522, 503], [575, 505], [678, 466], [684, 600], [704, 867], [540, 886]]},
+    {"name": "Front lower wall", "type": "main_wall", "polygon": [[1232, 476], [1400, 494], [1511, 498], [1573, 487], [1592, 642], [1500, 650], [1498, 690], [1512, 830], [1526, 915], [1300, 960], [1296, 928], [1150, 950], [1015, 980], [988, 996], [984, 1020], [870, 1054], [808, 1078], [804, 900], [1270, 850], [1266, 823]]},
+    {"name": "Side lower wall", "type": "main_wall", "polygon": [[122, 630], [215, 588], [325, 588], [522, 503], [540, 888], [534, 920], [472, 920], [472, 895], [455, 865], [443, 838], [424, 838], [418, 862], [402, 887], [334, 887], [318, 892], [318, 915], [280, 922], [280, 950], [240, 952], [230, 980], [205, 985], [205, 1015], [175, 995], [150, 965], [130, 965]]},
+    {"name": "Verandah window", "type": "window", "polygon": [[776, 522], [872, 528], [885, 704], [789, 707]]},
+    {"name": "Front window", "type": "window", "polygon": [[1362, 487], [1455, 498], [1484, 665], [1384, 671]]},
+    {"name": "Side window", "type": "window", "polygon": [[157, 612], [180, 609], [180, 656], [158, 663]]},
+    {"name": "Verandah vent", "type": "window", "polygon": [[615, 482], [667, 466], [667, 497], [616, 496]]},
+    {"name": "Name plate", "type": "window", "polygon": [[595, 608], [652, 608], [652, 632], [595, 632]]},
+    {"name": "Front door", "type": "door", "polygon": [[1072, 518], [1195, 490], [1229, 824], [1105, 828]]},
+    {"name": "Side door", "type": "door", "polygon": [[325, 588], [364, 572], [376, 887], [333, 887]]}
+  ],
+  "designs": [
+    {"name": "Design 1", "picture": "design_1.jpg", "materials": {
+      "Front upper wall": ["paint-weatherproof", "#7d8f8c"],
+      "Side upper wall": ["paint-weatherproof", "#7d8f8c"],
+      "Canopy edge": ["paint-weatherproof", "#f1ede4"],
+      "Front lower wall": ["paint-weatherproof", "#e6d8bd"],
+      "Side lower wall": ["paint-weatherproof", "#e6d8bd"],
+      "Front railing": ["railing-glass", "#cfe4e2"],
+      "Side railing": ["railing-glass", "#cfe4e2"],
+      "Corner pillar": ["stone-ledge", "#c2a27c"],
+      "Verandah back wall": ["panel-wood", "#9a6a42"],
+      "Verandah side wall": ["panel-wood", "#9a6a42"]
+    }},
+    {"name": "Design 2", "picture": "design_2.jpg", "materials": {
+      "Front upper wall": ["texture-concrete", "#a3a5a2"],
+      "Side upper wall": ["texture-concrete", "#a3a5a2"],
+      "Canopy edge": ["paint-weatherproof", "#f1ede4"],
+      "Front lower wall": ["tile-stone-look", "#cdc6ba"],
+      "Side lower wall": ["paint-weatherproof", "#e6d8bd"],
+      "Front railing": ["railing-metal", "#2e3436"],
+      "Side railing": ["railing-metal", "#2e3436"],
+      "Corner pillar": ["stone-slate", "#6f7679"],
+      "Verandah back wall": ["panel-wood", "#9a6a42"],
+      "Verandah side wall": ["panel-wood", "#9a6a42"]
+    }}
+  ]
+}

@@ -1,4 +1,4 @@
-import '@fontsource-variable/archivo'
+import '@fontsource-variable/inter-tight'
 import './index.css'
 
 import { StrictMode } from 'react'

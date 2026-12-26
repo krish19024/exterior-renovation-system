@@ -1,0 +1,86 @@
+{
+  "modern": {
+    "title": "Modern",
+    "phrases": ["modern house with clean lines", "contemporary minimalist facade in white and grey", "sleek, simple and uncluttered", "new city villa with glass and straight edges", "smart present-day architecture", "simple, clean and minimal design", "minimalist white house"],
+    "slots": {
+      "main_wall": [["paint-weatherproof", "#f7f5ef", 1.0, "White walls let the accents stand out."], ["tile-large", "#e6e1d8", 0.8], ["texture-concrete", "#bdbcb6", 0.6]],
+      "feature_wall": [["panel-wood", "#9a6a42", 1.0, "One warm surface around the door stops white from feeling cold."], ["stone-slate", "#6f7679", 0.9, "Dark slate marks the entrance against white walls."], ["tile-large", "#8f918f", 0.75], ["texture-groove", "#8a8f8d", 0.65, "Fine vertical lines give the entrance depth at a low cost."], ["paint-weatherproof", "#8d9a94", 0.4, "A second paint colour still sets the entrance apart."]],
+      "pillar": [["stone-slate", "#6f7679", 1.0, "A slate pillar gives a light front one strong dark line."], ["texture-concrete", "#8b8e8c", 0.8], ["texture-groove", "#8a8f8d", 0.65, "Vertical grooves make the pillar look taller."], ["paint-weatherproof", "#3f4a4d", 0.45, "Charcoal paint keeps the contrast for much less."]],
+      "parapet": [["texture-concrete", "#a3a5a2", 1.0, "A concrete finish turns the upper wall into a plain grey band."], ["paint-weatherproof", "#8d9a94", 0.8, "A muted grey-green separates the upper wall from the lower one."], ["paint-weatherproof", "#f7f5ef", 0.55, "The upper wall matches the walls below."]],
+      "balcony": [["panel-wood", "#9a6a42", 1.0], ["texture-concrete", "#bdbcb6", 0.8], ["paint-weatherproof", "#f7f5ef", 0.6]],
+      "gate": [["panel-acp", "#4b5357", 1.0, "Flat dark metal suits straight lines."], ["panel-louvre", "#3f4244", 0.9], ["paint-weatherproof", "#3f4a4d", 0.45]],
+      "roof_edge": [["panel-acp", "#4b5357", 1.0, "A crisp dark edge frames the front."], ["paint-weatherproof", "#3f4a4d", 0.75, "A dark painted edge frames the front."]],
+      "railing": [["railing-glass", "#cfe4e2", 1.0, "Glass keeps the view and the front open."], ["railing-steel", "#b9bfc1", 0.75, "Slim steel rails stay light to look at."], ["railing-metal", "#2e3436", 0.6, "Thin dark bars are the simplest railing."]]
+    }
+  },
+  "warm": {
+    "title": "Warm wood and stone",
+    "phrases": ["warm and cosy home", "natural timber and stone", "earthy tones that feel inviting", "a cabin in the hills", "soft beige with brown accents", "mountain lodge or log cabin", "homely, natural and inviting"],
+    "slots": {
+      "main_wall": [["paint-weatherproof", "#efe3cd", 1.0, "Cream walls sit well next to wood and stone."], ["texture-rustic", "#e9e2d3", 0.85]],
+      "feature_wall": [["panel-wood", "#9a6a42", 1.0, "Wood around the door is the first thing a visitor meets."], ["panel-louvre", "#7c5338", 0.95], ["stone-ledge", "#c2a27c", 0.85], ["texture-rustic", "#a9674b", 0.55, "An earthy texture keeps the warmth for less."], ["paint-weatherproof", "#c98f6b", 0.4, "A clay colour keeps the warmth for much less."]],
+      "pillar": [["stone-ledge", "#c2a27c", 1.0, "Stacked sandstone gives the pillar weight."], ["stone-rubble", "#b89f7d", 0.85], ["texture-rustic", "#d8c4a3", 0.6], ["paint-weatherproof", "#d9c3a0", 0.35]],
+      "parapet": [["texture-rustic", "#d8c4a3", 1.0, "A sand texture softens the large upper wall."], ["paint-weatherproof", "#d9c3a0", 0.85, "A sand colour, one step darker than the walls."]],
+      "balcony": [["panel-wood", "#9a6a42", 1.0], ["paint-weatherproof", "#d9c3a0", 0.6]],
+      "gate": [["panel-louvre", "#7c5338", 1.0], ["panel-wood", "#9a6a42", 0.95], ["paint-weatherproof", "#c98f6b", 0.4]],
+      "roof_edge": [["paint-weatherproof", "#f7f5ef", 1.0, "A light edge separates the wall from the sky."]],
+      "railing": [["railing-metal", "#6b4a34", 1.0, "Brown bars pick up the colour of the wood."], ["railing-glass", "#cfe4e2", 0.8], ["railing-steel", "#8d9496", 0.45]]
+    }
+  },
+  "traditional": {
+    "title": "Traditional",
+    "phrases": ["traditional Indian home", "old heritage haveli", "Kerala style with terracotta", "village house in red brick", "temple town character with clay colours", "ancestral home with ethnic character", "antique carved wood and clay tiles"],
+    "slots": {
+      "main_wall": [["paint-weatherproof", "#efe3cd", 1.0, "Lime-cream walls are the classic base for brick."], ["texture-rustic", "#e9e2d3", 0.9], ["tile-brick", "#c9a184", 0.6]],
+      "feature_wall": [["tile-brick", "#b0593c", 1.0, "Terracotta brick makes the entrance the heart of the house."], ["texture-rustic", "#a9674b", 0.8], ["stone-rubble", "#b89f7d", 0.7], ["paint-weatherproof", "#a8523a", 0.55, "Terracotta paint gives the colour of brick for much less."]],
+      "pillar": [["tile-brick", "#b0593c", 1.0, "Brick pillars carry the look around the house."], ["stone-rubble", "#b89f7d", 0.9], ["texture-rustic", "#a9674b", 0.75], ["paint-weatherproof", "#a8523a", 0.55]],
+      "parapet": [["paint-weatherproof", "#c98f6b", 1.0, "A clay tone ties the upper wall to the brick."], ["texture-rustic", "#d8c4a3", 0.85]],
+      "balcony": [["tile-brick", "#b0593c", 1.0], ["paint-weatherproof", "#c98f6b", 0.7]],
+      "gate": [["panel-wood", "#6e4a30", 1.0], ["stone-rubble", "#b89f7d", 0.75], ["paint-weatherproof", "#a8523a", 0.5]],
+      "roof_edge": [["paint-weatherproof", "#a8523a", 1.0, "A terracotta edge looks like a tiled roof line."]],
+      "railing": [["railing-metal", "#6b4a34", 1.0, "Painted iron bars are the traditional choice."], ["railing-steel", "#8d9496", 0.35], ["railing-glass", "#cfe4e2", 0.25]]
+    }
+  },
+  "coastal": {
+    "title": "Coastal",
+    "phrases": ["beach house by the sea", "breezy white and light blue", "Goa villa with a Mediterranean feel", "fresh and airy holiday home", "seaside cottage", "resort on the beach", "light, open and airy near the water", "sea facing house"],
+    "slots": {
+      "main_wall": [["paint-weatherproof", "#f7f5ef", 1.0, "White walls reflect heat and light."], ["texture-rustic", "#e9e2d3", 0.8]],
+      "feature_wall": [["tile-stone-look", "#e6e1d8", 1.0, "Pale stone tile feels cool and handles salt air."], ["texture-rustic", "#e9e2d3", 0.8], ["paint-weatherproof", "#b7c9d3", 0.7, "Light blue around the door brings in the sea."]],
+      "pillar": [["stone-ledge", "#d6c6ab", 1.0, "Pale sandstone looks like weathered shore stone."], ["tile-stone-look", "#e6e1d8", 0.85], ["paint-weatherproof", "#5f7a86", 0.6]],
+      "parapet": [["paint-weatherproof", "#b7c9d3", 1.0, "Light blue makes the upper wall blend with the sky."]],
+      "balcony": [["panel-wood", "#b98a5c", 1.0], ["paint-weatherproof", "#f7f5ef", 0.75]],
+      "gate": [["panel-louvre", "#c7b299", 1.0], ["paint-weatherproof", "#5f7a86", 0.7]],
+      "roof_edge": [["paint-weatherproof", "#5f7a86", 1.0, "A deeper blue line finishes the roof."]],
+      "railing": [["railing-glass", "#a9c4c9", 1.0, "Glass keeps the breeze out and the view in."], ["railing-metal", "#f2f1ed", 0.85, "White bars look like a boat deck."], ["railing-steel", "#b9bfc1", 0.8]]
+    }
+  },
+  "industrial": {
+    "title": "Industrial",
+    "phrases": ["raw concrete and metal", "converted warehouse loft", "brutalist grey building", "dark, bold and tough with steel", "old factory with exposed brick", "factory style, rough and urban", "unfinished surfaces and exposed steel"],
+    "slots": {
+      "main_wall": [["texture-concrete", "#a3a5a2", 1.0, "Bare concrete is the base of this look."], ["paint-weatherproof", "#c9cdc8", 0.8, "Cool grey paint stands in for concrete at a fraction of the cost."]],
+      "feature_wall": [["tile-brick", "#8e4632", 1.0, "Dark brick against grey reads as an old factory wall."], ["panel-acp", "#4b5357", 0.9], ["texture-concrete", "#8b8e8c", 0.75], ["paint-weatherproof", "#3f4a4d", 0.5]],
+      "pillar": [["texture-concrete", "#8b8e8c", 1.0, "The pillar looks cast in one piece."], ["stone-slate", "#54605f", 0.9], ["paint-weatherproof", "#3f4a4d", 0.6]],
+      "parapet": [["texture-concrete", "#a3a5a2", 1.0, "The upper wall reads as one concrete beam."], ["panel-acp", "#4b5357", 0.9], ["paint-weatherproof", "#3f4a4d", 0.75, "Charcoal paint makes the upper wall heavy and calm."]],
+      "balcony": [["texture-concrete", "#8b8e8c", 1.0], ["paint-weatherproof", "#3f4a4d", 0.65]],
+      "gate": [["panel-acp", "#4b5357", 1.0], ["panel-louvre", "#3f4244", 0.9], ["paint-weatherproof", "#3f4a4d", 0.5]],
+      "roof_edge": [["panel-acp", "#4b5357", 1.0, "A metal edge finishes the wall."], ["paint-weatherproof", "#3f4a4d", 0.8]],
+      "railing": [["railing-metal", "#2e3436", 1.0, "Welded black bars suit a workshop."], ["railing-steel", "#8d9496", 0.9], ["railing-glass", "#8b9ba0", 0.45]]
+    }
+  },
+  "elegant": {
+    "title": "Elegant",
+    "phrases": ["luxury bungalow with a premium finish", "elegant, rich and high-end", "grand classic villa", "looks like a five star hotel", "royal and sophisticated", "classy, expensive looking mansion", "palace with polished stone"],
+    "slots": {
+      "main_wall": [["tile-large", "#e6e1d8", 1.0, "Large tiles with few joints look like dressed stone."], ["paint-weatherproof", "#efe3cd", 0.8, "Cream paint keeps the calm base for much less."]],
+      "feature_wall": [["stone-ledge", "#d6c6ab", 1.0, "Natural stone at the door is the richest surface here."], ["panel-wood", "#4d3a2d", 0.9], ["tile-stone-look", "#b89b7a", 0.8], ["paint-weatherproof", "#d9c3a0", 0.35]],
+      "pillar": [["stone-ledge", "#d6c6ab", 1.0, "Stone gives the pillar a solid, carved look."], ["tile-stone-look", "#cdc6ba", 0.85], ["paint-weatherproof", "#d9c3a0", 0.35]],
+      "parapet": [["tile-stone-look", "#cdc6ba", 1.0, "Stone tile above matches the stone at the door."], ["paint-weatherproof", "#d9c3a0", 0.8, "A soft sand colour crowns the walls."]],
+      "balcony": [["tile-large", "#e6e1d8", 1.0], ["paint-weatherproof", "#efe3cd", 0.65]],
+      "gate": [["stone-ledge", "#d6c6ab", 1.0], ["panel-acp", "#4b5357", 0.9], ["paint-weatherproof", "#3f4a4d", 0.4]],
+      "roof_edge": [["panel-acp", "#c4c8c9", 1.0, "A brushed metal line finishes the roof."], ["paint-weatherproof", "#f7f5ef", 0.75]],
+      "railing": [["railing-glass", "#cfe4e2", 1.0, "Glass shows the stone behind it."], ["railing-steel", "#b9bfc1", 0.85, "Polished steel is the next best finish."], ["railing-metal", "#2e3436", 0.5]]
+    }
+  }
+}

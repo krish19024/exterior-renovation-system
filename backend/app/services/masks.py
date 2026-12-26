@@ -51,8 +51,9 @@ def build_masks(shapes: list[Shape], width: int, height: int) -> RegionMasks:
     owned: dict[str, np.ndarray] = {}
     taken = np.zeros((height, width), bool)
     solid = [s for s in shapes if s.type != "railing"]
+    size = {s.id: np.count_nonzero(full[s.id]) for s in solid}
     # Within one layer the smaller, more specific outline wins
-    for s in sorted(solid, key=lambda s: (_PRIORITY[s.type], int(full[s.id].sum()), s.id)):
+    for s in sorted(solid, key=lambda s: (_PRIORITY[s.type], size[s.id], s.id)):
         owned[s.id] = full[s.id] & ~taken
         taken |= full[s.id]
     for s in shapes:
