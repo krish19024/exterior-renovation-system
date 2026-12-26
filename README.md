@@ -2,6 +2,15 @@
 
 Upload one photo of a house, try new materials on it, look at it in 3D, and get areas, quantities and costs in a PDF.
 
+### [Open the live app](https://facade-planner-one.vercel.app)
+
+No account is needed. Without a photo of your own, choose **Look around first** to open a finished example. After a quiet period the first page can take about 10 seconds to load.
+
+| Part | Address |
+| --- | --- |
+| Website | <https://facade-planner-one.vercel.app> |
+| Backend API | <https://krishprajapati1902--facade-planner-api.us-east.modal.run/api/health> (shows `{"status":"ok"}` when it runs) |
+
 ![The sample house with new materials, a price for each one and a box to describe a look](documentation/screenshots/03-design.png)
 
 **Worth a look first**
@@ -57,6 +66,7 @@ In the PDF, every size is labelled **User measured**, **Manual correction**, **R
 | AI | OWL-ViT, SegFormer, SlimSAM, Depth Anything V2 and MiniLM on ONNX Runtime, CPU only, no key needed. Optional: Claude reads the assistant's requests, OpenAI or Stability makes a photorealistic picture |
 | Report | ReportLab |
 | Checks | pytest, Ruff, ESLint, Playwright |
+| Hosting | Vercel for the website, Modal for the API and the AI models |
 
 ## 4. System architecture
 
@@ -125,7 +135,7 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 **Measure again:** `python -m app.scripts.evaluate` from `backend/` repeats the tests behind the numbers in section 10.
 
-**Putting it online:** use the included `Dockerfile`. Steps for Hugging Face Spaces and other hosts are in [DEPLOYMENT.md](documentation/DEPLOYMENT.md).
+**Putting it online:** the live app runs its website on Vercel, which passes every `/api` request on to the backend on Modal. To run everything in one container instead, use the included `Dockerfile`. Steps for Hugging Face Spaces and other hosts are in [DEPLOYMENT.md](documentation/DEPLOYMENT.md).
 
 ## 7. API documentation
 
@@ -192,4 +202,6 @@ One photo cannot show depth, hidden sides or exact sizes. Detection makes mistak
 | `deploy/` | Files for a Hugging Face Space |
 | `documentation/` | Diagrams, method, limitations, API, testing, [demo script](documentation/DEMO_SCRIPT.md), screenshots |
 
-Tests and results: [TESTING.md](documentation/TESTING.md).
+## Tests
+
+194 backend tests pass. A browser test with 18 steps, from the first page to the downloaded PDF, passes on the live app too. Details and what was not tested: [TESTING.md](documentation/TESTING.md).
