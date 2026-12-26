@@ -238,6 +238,7 @@ try {
   })
   await step('delete a project from the list', async () => {
     await page.goto(APP)
+    await page.waitForLoadState('networkidle') // its picture would answer 404 once the project is gone
     await page.getByRole('button', { name: /^Delete / }).first().click()
     await button('Delete the project').click()
     await heading('See it before you build it').waitFor()
