@@ -552,3 +552,49 @@ def test_a_reference_outside_the_photo_is_refused(client, project):
         "length_ft": 7,
     }
     assert client.post(url, json={"calibration": corner}).status_code == 200
+
+
+def test_saved_totals_follow_every_change(client, furnished):
+    """The project list and the design show the saved total, so it may never be older than the design."""
+    url, design = f"/api/projects/{furnished['id']}", furnished["active_design_id"]
+    client.post(f"{url}/estimation", json={"design_id": design})
+    wall, balcony = region(furnished, "main_wall")["id"], region(furnished, "balcony")["id"]
+    given = {a["region_id"]: a["id"] for a in furnished["designs"][0]["assignments"]}
+    changes = {
+        "material": lambda: assign(client, furnished, "balcony", "paint-weatherproof"),
+        "rate": lambda: client.put(f"{url}/assignments/{given[wall]}", json={"material_rate": 999}),
+        "size": lambda: client.post(
+            f"{url}/measurements", json={"regions": [{"region_id": balcony, "width_ft": 30, "height_ft": 4}]}
+        ),
+        "outline": lambda: client.put(f"{url}/regions/{wall}", json={"polygon": rect(120, 180, 700, 630)}),
+        "new section": lambda: client.post(
+            f"{url}/regions", json={"regions": [{"type": "window", "polygon": rect(420, 315, 100, 150)}]}
+        ),
+        "deleted section": lambda: client.delete(f"{url}/regions/{balcony}"),
+        "removed material": lambda: client.delete(f"{url}/assignments/{given[wall]}"),
+    }
+    last = client.get("/api/projects").json()[0]["grand_total"]
+    for name, change in changes.items():
+        assert change().status_code < 300, name
+        shown = client.get("/api/projects").json()[0]["grand_total"]
+        assert shown == client.get(f"{url}/prices").json()["total"], name
+        assert shown != last, name
+        last = shown
+    for a in client.get(f"{url}/assignments").json():
+        client.delete(f"{url}/assignments/{a['id']}")
+    assert client.get("/api/projects").json()[0]["grand_total"] is None
+
+
+def test_floors_change_the_saved_total(client, project):
+    url = f"/api/projects/{project['id']}"
+    p = client.post(f"{url}/regions", json={"regions": [{"type": "main_wall", "polygon": rect(120, 180, 960, 630)}]})
+    assign(client, p.json(), "main_wall", "paint-weatherproof")
+    one = client.post(f"{url}/estimation").json()["grand_total"]
+    two = client.put(url, json={"storeys": 2}).json()["grand_total"]
+    assert two == pytest.approx(4 * one, rel=0.01)
+    assert two == client.get(f"{url}/prices").json()["total"]
+
+
+def test_unknown_region_options_are_refused(client, project):
+    body = {"regions": [{"type": "gate", "polygon": rect(10, 10, 50, 50)}], "replace_suggestions": True}
+    assert client.post(f"/api/projects/{project['id']}/regions", json=body).status_code == 422

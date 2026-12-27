@@ -158,6 +158,34 @@ try {
     assert.equal(given.filter((a) => a.material_id === 'stone-slate').length, 2)
     await button('Choose one part').click()
   })
+  await step('undo a change of type brings the material and size back', async () => {
+    const state = async () => {
+      const p = await project()
+      const r = p.regions.find((x) => /^Pillar/.test(x.name))
+      return { type: r?.type, size: r?.measurement, materials: p.designs.map((d) => d.assignments.find((a) => a.region_id === r?.id)?.material_id) }
+    }
+    await page.evaluate(async () => {
+      const base = `/api/projects/${window.location.pathname.split('/')[2]}`
+      const { regions } = await fetch(base).then((r) => r.json())
+      const region_id = regions.find((r) => r.type === 'pillar').id
+      await fetch(`${base}/measurements`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ regions: [{ region_id, width_ft: 2 }] }) })
+    })
+    const before = await state()
+    assert.ok(before.materials.includes('stone-slate') && before.size.width_ft === 2)
+    await page.reload()
+    await page.getByRole('link', { name: 'Sections' }).click()
+    await heading(/sections marked/).waitFor()
+    await page.waitForTimeout(400)
+    await click([737, 762])
+    const changed = page.waitForResponse((r) => r.request().method() === 'PUT' && r.url().includes('/regions/'))
+    await page.getByLabel('Part of the house').selectOption({ label: 'Railing' })
+    await changed
+    await tool('Undo')
+    await page.waitForFunction(() => document.querySelector('header [role=status]')?.innerText === 'Saved')
+    assert.deepEqual(await state(), before)
+    await button('Choose materials').click()
+    await page.waitForURL(/design$/)
+  })
   await step('see today and the new design together', async () => {
     await page.getByRole('radio', { name: 'Slider' }).click()
     await page.getByLabel('Move the line between today and the new design').press('ArrowRight')
@@ -211,8 +239,10 @@ try {
     await button('Window').or(page.getByRole('button', { name: /^Window/ })).first().click()
     const width = page.getByLabel('Width, ft').last() // the pillar is still open too
     await width.fill('3.5')
+    const reply = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/measurements'))
     await width.press('Enter')
-    await page.getByLabel('I measured this on site').waitFor()
+    await reply
+    await page.getByLabel('I measured this on site').last().waitFor()
     assert.equal((await project()).regions.find((r) => r.type === 'window').measurement.width_ft, 3.5)
   })
   await step('download the PDF', async () => {

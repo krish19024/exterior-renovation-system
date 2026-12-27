@@ -4,15 +4,15 @@
 
 All automated checks pass. The complete workflow, from a new project to the downloaded PDF, runs without browser errors. No known defects are open. What was not tested is listed at the end.
 
-Results from 26 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
+Results from 27 December 2026 on Windows 11, Python 3.12, Node 24 and Microsoft Edge.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 213 passed in about 90 s |
+| Backend tests | `cd backend`, then `.venv\Scripts\python -m pytest -n 3` | 216 passed in about 2 minutes |
 | Python lint | `.venv\Scripts\ruff check app tests tools` | No issues |
 | Frontend lint | `cd frontend`, then `npm run lint` | No issues |
 | Production build | `npm run build` | Builds |
-| Full workflow in a browser | `npm run e2e`, with the app running | 22 of 22 steps, no browser errors |
+| Full workflow in a browser | `npm run e2e`, with the app running | 23 of 23 steps, no browser errors |
 
 Install the test tools first: `.venv\Scripts\python -m pip install -r requirements-dev.txt`.
 
@@ -21,6 +21,8 @@ Install the test tools first: `.venv\Scripts\python -m pip install -r requiremen
 - **Calculations:** scale, net area, overlaps, pillars, railings, perspective, paint, tiles, cladding and cost. Includes every worked example from the assignment guide.
 - **Uploads:** JPG and PNG accepted. Wrong type, damaged, small and oversized files refused with a reason. Location data removed.
 - **Sections and materials:** add, move, relabel, delete, invalid outlines, manual drawing without AI, separate designs, saved rates.
+- **Saved totals:** the total in the project list follows every change of material, rate, size, section or floors.
+- **Undo:** taking back a change of section type also brings back its material, rates and typed size.
 - **Preview:** pixels outside the chosen sections stay identical. An AI reply cannot change the rest of the house.
 - **Report:** PDF totals match the app.
 - **Privacy:** one user cannot open another user's project or images.

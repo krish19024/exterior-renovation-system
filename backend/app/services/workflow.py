@@ -276,9 +276,24 @@ def is_stale(project: Project, design: Design) -> bool:
     return used != signature(project, design)
 
 
-def estimate_design(db: Session, project: Project, design: Design) -> dict:
-    """Calculate, save and return the estimate. The screen and the PDF both come through here."""
+def refresh_estimates(db: Session, project: Project) -> None:
+    """Call after a change to sections, sizes, materials or rates, so that no saved total is out of date."""
+    db.expire_all()
+    saved = [d for d in project.designs if d.estimate]
+    if not saved:
+        return
     m = measurements(project)
+    for d in saved:
+        if d.assignments:
+            estimate_design(db, project, d, m)
+        else:
+            d.estimate = None
+    db.commit()
+
+
+def estimate_design(db: Session, project: Project, design: Design, measured: dict | None = None) -> dict:
+    """Calculate, save and return the estimate. The screen and the PDF both come through here."""
+    m = measured or measurements(project)
     by_region = {r["region_id"]: r for r in m["regions"]}
     order = {r.id: r.number for r in project.regions}
     items = [

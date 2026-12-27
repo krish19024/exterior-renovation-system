@@ -7,6 +7,17 @@ export async function restoreSection(project, r) {
   const added = await api.addRegions(project.id, [{ type: r.type, polygon: r.polygon, name: r.name, source: r.source, confidence: r.confidence }])
   const region_id = added.regions.at(-1).id
   if (r.confirmed) await api.updateRegion(project.id, region_id, { confirmed: true })
+  return restoreDetails(project, r, region_id)
+}
+
+/** Take back a change of type. The change also cleared the typed sizes, and any material that no longer fitted. */
+export async function restoreType(project, r) {
+  await api.updateRegion(project.id, r.id, { type: r.type, name: r.name })
+  return restoreDetails(project, r, r.id)
+}
+
+/** The typed sizes, and the materials and rates in every design, as they were in `project`. */
+async function restoreDetails(project, r, region_id) {
   if (Object.keys(r.measurement).length) await api.saveMeasurements(project.id, { regions: [{ region_id, ...r.measurement }] })
   for (const design of project.designs) {
     const a = design.assignments.find((x) => x.region_id === r.id)

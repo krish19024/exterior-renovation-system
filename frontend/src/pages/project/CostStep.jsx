@@ -55,11 +55,12 @@ function PartEditor({ line, row, edited, onSize, onRate }) {
         <p className="nums text-sm text-muted">Already taken off: {[row.openings_area > 0 && `${num(row.openings_area)} sq ft of windows and doors`, row.overlap_area > 0 && `${num(row.overlap_area)} sq ft behind other parts`].filter(Boolean).join(', ')}.</p>
       )}
       {line && <details>
-        <summary className="underlined inline-flex h-10 items-center text-sm text-muted hover:text-ink">Wastage{line.calc_type === 'paint' ? ', coats and coverage' : line.calc_type === 'tile' ? ' and tile size' : ''}{DEEP.includes(row.type) ? ', side depth' : ''}</summary>
+        <summary className="underlined inline-flex h-10 items-center text-sm text-muted hover:text-ink">Wastage{line.calc_type === 'paint' ? ', coats and coverage' : line.calc_type === 'tile' ? ' and tile size' : line.calc_type === 'area' ? ' and coverage' : ''}{DEEP.includes(row.type) ? ', side depth' : ''}</summary>
         <div className={`${grid} pt-1`}>
           <NumberField label="Wastage, %" max={100} value={line.wastage_pct} onCommit={rate('wastage_pct')} />
           {line.calc_type === 'paint' && <NumberField label="Coats" min={1} max={6} step={1} value={line.coats} onCommit={rate('coats')} />}
           {line.calc_type === 'paint' && <NumberField label="Sq ft per litre" value={line.coverage} onCommit={rate('coverage')} />}
+          {line.calc_type === 'area' && <NumberField label="Sq ft covered per sq ft" min={0.01} value={line.coverage} onCommit={rate('coverage')} />}
           {line.calc_type === 'tile' && <NumberField label="Tile width, ft" value={line.tile_width_ft} onCommit={rate('tile_width_ft')} />}
           {line.calc_type === 'tile' && <NumberField label="Tile height, ft" value={line.tile_height_ft} onCommit={rate('tile_height_ft')} />}
           {DEEP.includes(row.type) && <NumberField label="Side depth, ft" value={row.depth_ft} onCommit={(v) => size({ depth_ft: v })} />}
