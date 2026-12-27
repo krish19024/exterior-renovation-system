@@ -523,7 +523,7 @@ def _write(
                 workflow.assign_material(db, design, regions[r.id], m, option.color, rates)
     project.active_design_id = design.id
     db.commit()
-    db.expire_all()
+    workflow.refresh_estimates(db, project)
     return design
 
 

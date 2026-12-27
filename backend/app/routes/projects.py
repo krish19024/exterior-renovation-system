@@ -120,6 +120,8 @@ def update_project(body: ProjectUpdate, project: Project = Depends(owned_project
     for k, v in body.model_dump(exclude_none=True).items():
         setattr(project, k, v)
     db.commit()
+    if body.storeys:  # the assumed scale can rest on the number of floors
+        workflow.refresh_estimates(db, project)
     return project_out(project)
 
 

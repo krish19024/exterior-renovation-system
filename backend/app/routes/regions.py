@@ -71,6 +71,7 @@ def add_regions(body: RegionBatch, project: Project = Depends(with_photo), db: S
         for r, polygon in clean:
             _add(db, project, r.type, polygon, r.name, r.source, r.confidence)
         db.commit()
+        workflow.refresh_estimates(db, project)
     return project_out(project)
 
 
@@ -109,6 +110,7 @@ def detect(project: Project = Depends(with_photo), db: Session = Depends(get_db)
             _add(db, project, item["type"], polygon, source="ai", confidence=item["confidence"])
             added += 1
         db.commit()
+        workflow.refresh_estimates(db, project)
     return {**project_out(project), "detected": added, "notes": found["notes"]}
 
 
@@ -171,7 +173,7 @@ def update_region(
     if body.confirmed is not None:
         r.confirmed = body.confirmed
     db.commit()
-    db.expire_all()
+    workflow.refresh_estimates(db, project)
     return project_out(project)
 
 
@@ -181,7 +183,7 @@ def delete_region(region_id: str, project: Project = Depends(with_photo), db: Se
     images.remove(get_settings().generated_dir, r.mask_path)
     project.regions.remove(r)
     db.commit()
-    db.expire_all()
+    workflow.refresh_estimates(db, project)
     return project_out(project)
 
 

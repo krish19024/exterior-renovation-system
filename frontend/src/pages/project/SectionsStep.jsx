@@ -6,7 +6,7 @@ import { Button, Field, IconButton, Notice, useToast } from '../../components/ui
 import Workspace from '../../components/Workspace.jsx'
 import { api } from '../../services/api.js'
 import { groupsOf, isOpening, partName, PARTS, plural, SOURCES } from '../../services/format.js'
-import { restoreSection } from '../../services/restore.js'
+import { restoreSection, restoreType } from '../../services/restore.js'
 
 const TOOLS = [
   { key: 'select', label: 'Select', icon: MousePointer2, help: 'Point at the photo to check one. Click to fix its outline.' },
@@ -73,6 +73,10 @@ export default function SectionsStep({ project, act, go, finding, findSections }
     return done
   }
   const update = (r, body, old) => change(() => api.updateRegion(project.id, r.id, body), () => () => api.updateRegion(project.id, r.id, old))
+  const changeType = (r, to) => {
+    const before = project
+    return change(() => api.updateRegion(project.id, r.id, { type: to }), () => () => restoreType(before, r))
+  }
 
   const undo = async () => {
     if (working.current) return
@@ -181,7 +185,7 @@ export default function SectionsStep({ project, act, go, finding, findSections }
         </div>
         <p className="text-muted">Drag a white point to move it. Click a small dark one to add a point, double-click to remove one.</p>
         <Field label="Part of the house">
-          {(id) => <TypeSelect id={id} value={region.type} onChange={(t) => { setKind(isOpening(t) ? 'openings' : t); update(region, { type: t }, { type: region.type, name: region.name }) }} />}
+          {(id) => <TypeSelect id={id} value={region.type} onChange={(t) => { setKind(isOpening(t) ? 'openings' : t); changeType(region, t) }} />}
         </Field>
         <Field label="Name">
           {(id) => (

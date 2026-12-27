@@ -33,7 +33,7 @@ The app uses the first of these that is available:
 | --- | --- | --- |
 | Paint | area x coats / coverage + wastage | 200 sq ft, 2 coats, 100 sq ft per litre, 10% = 4.4 litres |
 | Tiles | area / tile area + wastage, rounded up | 100 sq ft, 2 x 2 ft tile, 10% = 28 tiles |
-| Cladding, panels, texture | area + wastage | 150 sq ft, 10% = 165 sq ft |
+| Cladding, panels, texture | area / coverage + wastage. Coverage is 1 unless changed | 150 sq ft, 10% = 165 sq ft |
 
 ## 4. Costs
 

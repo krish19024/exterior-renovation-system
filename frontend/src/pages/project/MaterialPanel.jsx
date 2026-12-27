@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Choice, Modal } from '../../components/ui.jsx'
 import { api } from '../../services/api.js'
 import { inr, isOpening, num, partName } from '../../services/format.js'
-import { coverageText, fits, shortName } from '../../services/materials.js'
+import { coverageText, fits, rateText, shortName } from '../../services/materials.js'
 
 /** Saves once, when the picker closes. React's own onChange fires on every step while dragging. */
 function ColorPicker({ value, onPick }) {
@@ -31,7 +31,7 @@ function Tile({ material, price, on, onPick, detail }) {
       </span>
       <span title={material.name} className={`mt-2.5 block text-sm leading-snug ${detail ? '' : 'truncate'}`}>{detail ? material.name : shortName(material)}</span>
       <span className="nums block text-sm leading-snug font-semibold">{price === undefined ? <span className="skeleton inline-block h-3.5 w-14 align-middle" /> : inr(price)}</span>
-      {detail && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{coverageText(material)}</span>}
+      {detail && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{rateText(material)}. {coverageText(material)}</span>}
     </button>
   )
 }
@@ -112,6 +112,7 @@ export default function MaterialPanel({ project, design, materials, prices, part
             {inCategory.map((m) => (
               <div key={m.id} className="min-w-0">
                 {tile(m, true)}
+                {m.description && <p className="mt-1 text-[13px] leading-snug text-muted">{m.description}</p>}
                 {suits(m) && <p className="mt-1 text-[13px] font-medium">Suits {words}</p>}
                 {(m.lifespan || m.maintenance || m.advice) && (
                   <details className="text-[13px] leading-snug text-muted">

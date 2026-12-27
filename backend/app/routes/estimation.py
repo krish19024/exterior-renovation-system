@@ -44,7 +44,7 @@ def assign(
     for r in regions:
         workflow.assign_material(db, design, r, material, body.color)
     db.commit()
-    db.expire_all()
+    workflow.refresh_estimates(db, project)
     return project_out(project)
 
 
@@ -84,6 +84,7 @@ def update_assignment(
     if changes.keys() - {"color"}:
         a.rates_edited = True
     db.commit()
+    workflow.refresh_estimates(db, project)
     return project_out(project)
 
 
@@ -91,7 +92,7 @@ def update_assignment(
 def delete_assignment(assignment_id: str, project: Project = Depends(with_photo), db: Session = Depends(get_db)):
     db.delete(_assignment(project, assignment_id))
     db.commit()
-    db.expire_all()
+    workflow.refresh_estimates(db, project)
     return project_out(project)
 
 
@@ -120,6 +121,7 @@ def save_measurements(body: MeasurementsIn, project: Project = Depends(with_phot
         values = dims.model_dump(exclude_none=True, exclude={"region_id"})
         region.measurement = {} if set(values) == {"on_site"} else values
     db.commit()
+    workflow.refresh_estimates(db, project)
     return get_measurements(project)
 
 

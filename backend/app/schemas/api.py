@@ -78,7 +78,6 @@ class RegionIn(Body):
 
 class RegionBatch(Body):
     regions: Annotated[list[RegionIn], Field(min_length=1, max_length=60)]
-    replace_suggestions: bool = False
 
 
 class RegionUpdate(Body):
